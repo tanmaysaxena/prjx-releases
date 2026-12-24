@@ -4,8 +4,11 @@ name: VLX engine release
 on:
   workflow_dispatch:
     inputs:
-      engine_run:
-        description: Run id of "VLX engine"
+      ffmpeg_run:
+        description: Run id of "VLX engine" that built FFmpeg
+        required: true
+      libmpv_run:
+        description: Run id of "VLX engine" that built libmpv
         required: true
       tag:
         default: vlx-engine-1
@@ -24,8 +27,8 @@ jobs:
       - name: The built engine
         run: |
           mkdir -p out other
-          gh run download "${{ inputs.engine_run }}" -n vlx-ffmpeg -D out
-          gh run download "${{ inputs.engine_run }}" -n vlx-libmpv -D out
+          gh run download "${{ inputs.ffmpeg_run }}" -n vlx-ffmpeg -D out
+          gh run download "${{ inputs.libmpv_run }}" -n vlx-libmpv -D out
       - name: Source of the other parts VLX ships
         run: |
           get() { curl -fsSL --retry 3 -o "other/$1" "$2"; }

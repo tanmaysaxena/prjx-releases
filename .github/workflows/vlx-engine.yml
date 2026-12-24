@@ -29,8 +29,8 @@ jobs:
           git init -q recipe && cd recipe
           git fetch -q --depth 1 https://github.com/BtbN/FFmpeg-Builds.git "$FFMPEG_BUILDS"
           git checkout -q FETCH_HEAD
-          # VLX does not use OpenH264, so it is not built in.
-          rm scripts.d/50-openh264.sh
+          # VLX does not use OpenH264, so it is switched off. The script stays: other parts of the recipe look for it.
+          printf '\nffbuild_enabled() { return 1; }\n' >> scripts.d/50-openh264.sh
           ./util/free_disk_space.sh
       - uses: docker/setup-buildx-action@v3
       - name: Build
