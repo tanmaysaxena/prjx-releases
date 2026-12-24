@@ -10,7 +10,7 @@ export const SITE = {
 
 /** A file in this repo's own releases. */
 const asset = (tag, file) => `https://github.com/${SITE.repo}/releases/download/${tag}/${file}`;
-const HAUL = 'haul-v0.21.2';
+const HAUL = 'haul-v0.23.1';
 const STORY = 'story-maker-v0.10.0';
 
 export const PRODUCTS = [
@@ -18,7 +18,7 @@ export const PRODUCTS = [
     slug: 'haul',
     name: 'Haul',
     kind: 'app',
-    version: '0.21.2',
+    version: '0.23.1',
     status: 'Early release',
     line: 'Downloads that finish, where you want them.',
     pitch: 'A download manager for people who pull big files and are tired of starting again.',
@@ -53,11 +53,11 @@ export const PRODUCTS = [
       'Download only what you have the right to.',
     ],
     downloads: {
-      windows: { url: asset(HAUL, 'Haul-0.21.2-win-x64.exe'), note: 'Windows 10 or 11, 64-bit' },
-      mac: { url: asset(HAUL, 'Haul-0.21.2-mac-arm64.dmg'), note: 'Apple silicon' },
-      linux: { url: asset(HAUL, 'Haul-0.21.2-linux-x86_64.AppImage'), note: 'AppImage, 64-bit' },
+      windows: { url: asset(HAUL, 'Haul-0.23.1-win-x64.exe'), note: 'Windows 10 or 11, 64-bit' },
+      mac: { url: asset(HAUL, 'Haul-0.23.1-mac-arm64.dmg'), note: 'Apple silicon' },
+      linux: { url: asset(HAUL, 'Haul-0.23.1-linux-x86_64.AppImage'), note: 'AppImage, 64-bit' },
     },
-    more: [{ label: 'Debian package (.deb)', url: asset(HAUL, 'Haul-0.21.2-linux-amd64.deb') }, { label: 'Third-party notices', url: asset(HAUL, 'THIRD_PARTY_NOTICES.txt') }],
+    more: [{ label: 'Debian package (.deb)', url: asset(HAUL, 'Haul-0.23.1-linux-amd64.deb') }, { label: 'Third-party notices', url: asset(HAUL, 'THIRD_PARTY_NOTICES.txt') }],
   },
   {
     slug: 'vlx',
