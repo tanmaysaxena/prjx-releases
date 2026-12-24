@@ -1,0 +1,22 @@
+{
+  "listings": [
+    { "id": "bbc-world", "name": "BBC World", "category": "News", "region": "World", "about": "World headlines from the BBC.", "url": "https://feeds.bbci.co.uk/news/world/rss.xml" },
+    { "id": "bbc-tech", "name": "BBC Technology", "category": "News", "region": "World", "about": "Technology headlines from the BBC.", "url": "https://feeds.bbci.co.uk/news/technology/rss.xml" },
+    { "id": "npr", "name": "NPR News", "category": "News", "region": "United States", "about": "Top stories from NPR.", "url": "https://feeds.npr.org/1001/rss.xml" },
+    { "id": "hindu-national", "name": "The Hindu: National", "category": "News", "region": "India", "about": "National news from The Hindu.", "url": "https://www.thehindu.com/news/national/feeder/default.rss" },
+    { "id": "hindu-delhi", "name": "The Hindu: Delhi", "category": "Local news", "region": "Delhi", "about": "City news from Delhi.", "url": "https://www.thehindu.com/news/cities/Delhi/feeder/default.rss" },
+    { "id": "hindu-mumbai", "name": "The Hindu: Mumbai", "category": "Local news", "region": "Mumbai", "about": "City news from Mumbai.", "url": "https://www.thehindu.com/news/cities/mumbai/feeder/default.rss" },
+    { "id": "hindu-bengaluru", "name": "The Hindu: Bengaluru", "category": "Local news", "region": "Bengaluru", "about": "City news from Bengaluru.", "url": "https://www.thehindu.com/news/cities/bangalore/feeder/default.rss" },
+    { "id": "gamingonlinux", "name": "GamingOnLinux", "category": "Games", "region": "World", "about": "Games news with an eye on Linux.", "url": "https://www.gamingonlinux.com/article_rss.php" },
+    { "id": "rockpapershotgun", "name": "Rock Paper Shotgun", "category": "Games", "region": "World", "about": "PC games news and reviews.", "url": "https://www.rockpapershotgun.com/feed" },
+    { "id": "openttd", "name": "OpenTTD releases", "category": "Open-source games", "region": "World", "about": "New versions of the transport game OpenTTD.", "url": "https://github.com/OpenTTD/OpenTTD/releases.atom" },
+    { "id": "supertuxkart", "name": "SuperTuxKart releases", "category": "Open-source games", "region": "World", "about": "New versions of the kart racer SuperTuxKart.", "url": "https://github.com/supertuxkart/stk-code/releases.atom" },
+    { "id": "wesnoth", "name": "Wesnoth releases", "category": "Open-source games", "region": "World", "about": "New versions of The Battle for Wesnoth.", "url": "https://github.com/wesnoth/wesnoth/releases.atom" },
+    { "id": "godot", "name": "Godot releases", "category": "Open-source games", "region": "World", "about": "New versions of the Godot game engine.", "url": "https://github.com/godotengine/godot/releases.atom" },
+    { "id": "itch-new", "name": "itch.io: new games", "category": "Indie games", "region": "World", "about": "Games newly posted on itch.io.", "url": "https://itch.io/feed/new.xml" },
+    { "id": "indiegamesplus", "name": "Indie Games Plus", "category": "Indie games", "region": "World", "about": "News and writing on independent games.", "url": "https://indiegamesplus.com/feed" },
+    { "id": "bbc-documentary", "name": "BBC: The Documentary", "category": "Documentaries", "region": "World", "about": "The BBC World Service documentary podcast.", "url": "https://podcasts.files.bbci.co.uk/p02nq0lx.rss" },
+    { "id": "bbc-in-our-time", "name": "BBC: In Our Time", "category": "Documentaries", "region": "World", "about": "History, science and ideas from BBC Radio 4.", "url": "https://podcasts.files.bbci.co.uk/b006qykl.rss" },
+    { "id": "pov", "name": "POV Magazine", "category": "Documentaries", "region": "World", "about": "News and reviews about documentary films.", "url": "https://povmagazine.com/feed/" }
+  ]
+}

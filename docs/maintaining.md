@@ -12,6 +12,12 @@ Every page comes from `site/products.mjs`. `npm run check` builds into `dist/` a
 
 A platform with no entry in `downloads` shows a switched-off "Coming soon" button.
 
+## Haul's marketplace feeds
+
+`site/haul/feeds.json` is what Haul's marketplace lists. Each entry is an `id` (lower case, digits, hyphens), `name`, `category`,
+`region`, `about` and the https `url` of an RSS or Atom feed. Push an edit and Haul shows it next time the marketplace is
+opened. A listing only shows headlines: it cannot add downloads. Keep `engine/feeds.json` in the app as the offline copy.
+
 ## Public editions
 
 A public installer may leave out content that cannot be shared (for example uncleared sounds). That is done by

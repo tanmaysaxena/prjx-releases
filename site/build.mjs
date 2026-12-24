@@ -106,6 +106,8 @@ export function build() {
   write('licence/', page(`Licence: ${SITE.name}`, 'The terms for the apps on this site.', '../', `<section><h1>Licence</h1><pre class="wrap">${esc(readFileSync('LICENSE', 'utf8'))}</pre></section>`));
   cpSync('site/styles.css', `${OUT}/styles.css`);
   cpSync('site/assets', `${OUT}/assets`, { recursive: true });
+  // The list Haul's marketplace reads. An edit pushed here reaches every copy without a new version.
+  cpSync('site/haul', `${OUT}/haul`, { recursive: true });
   writeFileSync(`${OUT}/camo.css`, tokens());
   writeFileSync(`${OUT}/.nojekyll`, '');
 }
