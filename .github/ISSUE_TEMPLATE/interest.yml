@@ -1,0 +1,17 @@
+name: Register interest
+description: Be told when an app is ready, or say you would pay for more
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: "This is public. Do not put private details here."
+  - type: textarea
+    attributes:
+      label: Which app, and what would you use it for?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Which system do you use?
+    validations:
+      required: false

@@ -1,0 +1,17 @@
+name: Problem
+description: Something does not work
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: "This is public. Do not put private details here."
+  - type: textarea
+    attributes:
+      label: Which app and version, and which system?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What did you do, and what happened?
+    validations:
+      required: true

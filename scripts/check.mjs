@@ -1,0 +1,34 @@
+// Builds the site and checks it: pages exist, local links resolve, platforms without a build are off, and (with
+// --online) every download link answers.
+import { existsSync, readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+import { build } from '../site/build.mjs';
+import { PRODUCTS } from '../site/products.mjs';
+
+build();
+const pages = ['', 'licence/', ...PRODUCTS.map((p) => `${p.slug}/`)];
+for (const dir of pages) {
+  const html = readFileSync(`dist/${dir}index.html`, 'utf8');
+  for (const [, link] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
+    if (/^(https:|#)/.test(link)) continue;
+    const target = new URL(link.split('#')[0], `file:///dist/${dir}`).pathname.slice(1);
+    assert.ok(existsSync(target.endsWith('/') ? `${target}index.html` : target), `${dir || 'home'}: broken link ${link}`);
+  }
+}
+for (const p of PRODUCTS.filter((x) => x.kind === 'app')) {
+  const html = readFileSync(`dist/${p.slug}/index.html`, 'utf8');
+  const off = 3 - Object.keys(p.downloads).length;
+  // Each page shows the buttons at the top, and again at the foot unless the product is not out yet.
+  const times = p.status === 'Coming soon' ? 1 : 2;
+  assert.equal(html.split('aria-disabled="true"').length - 1, off * times, `${p.slug}: wrong number of switched-off buttons`);
+}
+if (process.argv.includes('--online')) {
+  for (const p of PRODUCTS) {
+    for (const d of [...Object.values(p.downloads ?? {}), ...(p.more ?? [])]) {
+      const res = await fetch(d.url, { method: 'HEAD' });
+      assert.ok(res.ok, `${res.status} ${d.url}`);
+      console.log('ok', Math.round(Number(res.headers.get('content-length')) / 1e6), 'MB', d.url.split('/').pop());
+    }
+  }
+}
+console.log(`checked ${pages.length} pages`);

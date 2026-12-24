@@ -1,0 +1,17 @@
+name: Business licence
+description: Use a PRJX app at a company or organisation
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: "This is public. Do not put private details here."
+  - type: textarea
+    attributes:
+      label: Which app, and roughly how many people would use it?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: How should we reply? (a reply here is fine)
+    validations:
+      required: false
