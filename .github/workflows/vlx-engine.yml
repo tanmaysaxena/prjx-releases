@@ -1,0 +1,111 @@
+# Builds the video engine of VLX's public edition from source, LGPL only, and keeps the matching source beside it.
+# The recipes are other people's, pinned to one commit: BtbN/FFmpeg-Builds and zhongfly + shinchiro's mpv builds.
+name: VLX engine
+
+on:
+  workflow_dispatch:
+    inputs:
+      part:
+        type: choice
+        default: both
+        options: [both, ffmpeg, libmpv]
+
+permissions:
+  contents: read
+
+env:
+  FFMPEG_BUILDS: c749f2e6531ef8ff4b83c5babe7af739d5243aa6
+  MPV_WINBUILD: 1379aa1e4041613cf63c2b98a0bb4faddce84128
+  MPV_CMAKE: 75033c1e5b207aee88d0c44a5839331ba64dfb5d
+
+jobs:
+  ffmpeg:
+    if: inputs.part != 'libmpv'
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Get the recipe
+        run: |
+          git init -q recipe && cd recipe
+          git fetch -q --depth 1 https://github.com/BtbN/FFmpeg-Builds.git "$FFMPEG_BUILDS"
+          git checkout -q FETCH_HEAD
+          # VLX does not use OpenH264, so it is not built in.
+          rm scripts.d/50-openh264.sh
+          ./util/free_disk_space.sh
+      - uses: docker/setup-buildx-action@v3
+      - name: Build
+        working-directory: recipe
+        run: |
+          ./makeimage.sh win64 lgpl-shared 8.1
+          ./build.sh win64 lgpl-shared 8.1
+      - name: Keep the matching source
+        run: |
+          mkdir out
+          cp recipe/artifacts/*.zip out/
+          commit=$(ls out/*.zip | sed -E 's/.*-g([0-9a-f]{7,})-.*/\1/')
+          git clone -q --filter=blob:none --branch release/8.1 https://github.com/FFmpeg/FFmpeg.git ffmpeg-src
+          git -C ffmpeg-src checkout -q "$commit"
+          git -C ffmpeg-src archive --format=tar.gz --prefix=ffmpeg/ -o "$PWD/out/source-ffmpeg-$commit.tar.gz" HEAD
+          tar -C recipe -cf - .cache/downloads scripts.d variants addins util images build.sh makeimage.sh download.sh generate.sh LICENSE | split -b 1900m - out/source-ffmpeg-libraries.tar.part-
+          ls -l out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vlx-ffmpeg
+          path: out/
+          compression-level: 0
+
+  libmpv:
+    if: inputs.part != 'ffmpeg'
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    container:
+      image: ghcr.io/archlinux/archlinux:base-devel
+    steps:
+      - name: Tools
+        run: |
+          echo -e "[multilib]\nInclude = /etc/pacman.d/mirrorlist" >> /etc/pacman.conf
+          pacman-key --init && pacman-key --populate archlinux
+          pacman -Syu --noconfirm
+          pacman -S --noconfirm --needed git ninja cmake meson clang lld libc++ unzip ragel yasm nasm gperf rst2pdf lib32-gcc-libs lib32-glib2 python-cairo curl wget mimalloc ccache python-pip 7zip shaderc
+          python -m pip install --break-system-packages roman
+      - name: Get the recipes
+        run: |
+          fetch() { git init -q "$1" && git -C "$1" fetch -q "$2" "$3" && git -C "$1" checkout -q FETCH_HEAD; }
+          fetch mpv-winbuild https://github.com/zhongfly/mpv-winbuild.git "$MPV_WINBUILD"
+          fetch mpv-winbuild/mpv-winbuild-cmake https://github.com/shinchiro/mpv-winbuild-cmake.git "$MPV_CMAKE"
+      - name: Build libmpv
+        shell: bash
+        run: |
+          git config --global user.name ci && git config --global user.email ci@localhost
+          git config --global pull.rebase true && git config --global rebase.autoStash true
+          cd mpv-winbuild/mpv-winbuild-cmake
+          sed -i '/ccache_conf.in/d' CMakeLists.txt
+          sed -i '/ccache/d' exec.in
+          for p in ../patch/*.patch; do git apply --check "$p" && git apply "$p" || echo "skipped $p"; done
+          git apply ../compile-lgpl-libmpv.patch
+          bash ../build.sh -t 64 -c gcc -s true
+      - name: Keep the matching source
+        shell: bash
+        run: |
+          mkdir out
+          cd mpv-winbuild/mpv-winbuild-cmake
+          cp release/mpv-dev*.7z ../../out/
+          for d in src_packages/*/; do
+            if [ -d "$d/.git" ]; then echo "$(basename "$d") $(git -c safe.directory='*' -C "$d" rev-parse HEAD) $(git -c safe.directory='*' -C "$d" remote get-url origin)"; fi
+          done > ../../out/libmpv-source-versions.txt
+          tar --exclude=.git --exclude='src_packages/llvm*' --exclude='src_packages/gcc' --exclude='src_packages/binutils*' -cf - src_packages packages cmake toolchain CMakeLists.txt ../compile-lgpl-libmpv.patch ../patch ../build.sh | gzip | split -b 1900m - ../../out/source-libmpv.tar.gz.part-
+          ls -l ../../out
+      - name: Keep the logs when it fails
+        if: failure()
+        shell: bash
+        run: 7z a logs.7z $(find mpv-winbuild -type f \( -iname '*-*.log' -o -path '*/ffbuild/config.log' \))
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: vlx-libmpv-logs
+          path: logs.7z
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vlx-libmpv
+          path: out/
+          compression-level: 0
