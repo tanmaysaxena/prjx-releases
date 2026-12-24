@@ -1,0 +1,62 @@
+# Publishes VLX's engine as a release of its own: the built files, their source and every licence text.
+name: VLX engine release
+
+on:
+  workflow_dispatch:
+    inputs:
+      engine_run:
+        description: Run id of "VLX engine"
+        required: true
+      tag:
+        default: vlx-engine-1
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: The built engine
+        run: |
+          mkdir -p out other
+          gh run download "${{ inputs.engine_run }}" -n vlx-ffmpeg -D out
+          gh run download "${{ inputs.engine_run }}" -n vlx-libmpv -D out
+      - name: Source of the other parts VLX ships
+        run: |
+          get() { curl -fsSL --retry 3 -o "other/$1" "$2"; }
+          get fluidsynth-2.6.4.tar.gz https://github.com/FluidSynth/fluidsynth/archive/refs/tags/v2.6.4.tar.gz
+          get libsndfile-1.2.2.tar.xz https://github.com/libsndfile/libsndfile/releases/download/1.2.2/libsndfile-1.2.2.tar.xz
+          get flac-1.4.2.tar.xz https://downloads.xiph.org/releases/flac/flac-1.4.2.tar.xz
+          get libogg-1.3.5.tar.xz https://downloads.xiph.org/releases/ogg/libogg-1.3.5.tar.xz
+          get libvorbis-1.3.7.tar.xz https://downloads.xiph.org/releases/vorbis/libvorbis-1.3.7.tar.xz
+          get opus-1.4.tar.gz https://downloads.xiph.org/releases/opus/opus-1.4.tar.gz
+          get lame-3.100.tar.gz https://downloads.sourceforge.net/project/lame/lame/3.100/lame-3.100.tar.gz
+          get mpg123-1.31.3.tar.bz2 https://www.mpg123.de/download/mpg123-1.31.3.tar.bz2
+          get libmpv-wrapper-0.1.1.tar.gz https://github.com/nini22P/libmpv-wrapper/archive/refs/tags/v0.1.1.tar.gz
+          for p in zeroconf/0.154.1 cryptography/51.0.1 pydantic-core/2.50.5; do
+            url=$(curl -fsSL "https://pypi.org/pypi/$p/json" | jq -r '.urls[] | select(.packagetype=="sdist") | .url')
+            get "$(basename "$url")" "$url"
+          done
+      - name: Rust crates built into two Python packages
+        run: |
+          for name in cryptography pydantic_core; do
+            mkdir -p "crates/$name" && tar -xf other/$name-*.tar.gz -C "crates/$name" --strip-components=1
+            manifest=$(find "crates/$name" -maxdepth 3 -name Cargo.toml | awk '{print length, $0}' | sort -n | head -1 | cut -d' ' -f2-)
+            cargo vendor -q --manifest-path "$manifest" "crates/vendor-$name" > /dev/null
+          done
+      - name: Licence texts
+        run: |
+          cat out/source-ffmpeg-libraries.tar.part-* > ffmpeg-libraries.tar
+          cat out/source-libmpv.tar.gz.part-* > libmpv.tar.gz
+          python3 -I scripts/vlx-licences.py out/vlx-engine-licences.zip ffmpeg-libraries.tar libmpv.tar.gz out/source-ffmpeg-*.tar.gz other/*.tar.* crates/vendor-cryptography crates/vendor-pydantic_core
+          tar -cf out/source-other-parts.tar -C other .
+      - name: Publish
+        run: |
+          (cd out && sha256sum * > SHA256SUMS.txt)
+          printf '%s\n' "The video engine inside VLX's public edition, built from source under the LGPL, with the source that matches it and every licence text." "" "Recipes: BtbN/FFmpeg-Builds and zhongfly/mpv-winbuild with shinchiro/mpv-winbuild-cmake, at the commits named in .github/workflows/vlx-engine.yml. Files ending .part-aa, .part-ab and so on are one archive: join them in order." > notes.md
+          gh release create "${{ inputs.tag }}" --target "$GITHUB_SHA" --latest=false --title "VLX engine: binaries, source and licences" --notes-file notes.md out/*
