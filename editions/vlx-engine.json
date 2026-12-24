@@ -1,0 +1,8 @@
+{
+  "commit": "07327b4",
+  "tag": "vlx-engine-1",
+  "files": {
+    "libmpv": { "version": "v0.42.0-303-gaf4a2cd74", "file": "mpv-dev-lgpl-x86_64-20261224-git-af4a2cd749.7z", "sha256": "922d61aedda7a2436869b46d2d7f499f0dd83cd313f9e0c8dfdb72054340d413" },
+    "ffmpeg": { "version": "n8.1.4-46-gdae59949e8", "file": "ffmpeg-n8.1.4-46-gdae59949e8-win64-lgpl-shared-8.1.zip", "sha256": "429ff0020f460b0f31f77b09962a2ac3613d5b17b62d08eb43e4fadc2b3b863d" }
+  }
+}
