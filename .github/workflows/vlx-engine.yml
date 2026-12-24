@@ -83,7 +83,10 @@ jobs:
           sed -i '/ccache/d' exec.in
           for p in ../patch/*.patch; do git apply --check "$p" && git apply "$p" || echo "skipped $p"; done
           git apply ../compile-lgpl-libmpv.patch
-          bash ../build.sh -t 64 -c gcc -s true
+          # Its Bitbucket address now asks for a login.
+          sed -i 's#https://bitbucket.org/mpyne/game-music-emu.git#https://github.com/libgme/game-music-emu.git#' packages/game-music-emu.cmake
+          grep -q github.com/libgme packages/game-music-emu.cmake
+          bash ../build.sh -t 64 -c clang -s true
       - name: Keep the matching source
         shell: bash
         run: |
