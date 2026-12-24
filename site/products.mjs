@@ -12,6 +12,7 @@ export const SITE = {
 const asset = (tag, file) => `https://github.com/${SITE.repo}/releases/download/${tag}/${file}`;
 const HAUL = 'haul-v0.23.1';
 const STORY = 'story-maker-v0.10.0';
+const VLX = 'vlx-v0.1.0';
 
 export const PRODUCTS = [
   {
@@ -63,7 +64,8 @@ export const PRODUCTS = [
     slug: 'vlx',
     name: 'VLX',
     kind: 'app',
-    status: 'Coming soon',
+    version: '0.1.0',
+    status: 'Early release',
     line: 'Your videos, without the clutter.',
     pitch: 'A clean, fast media player for people who want to open a file and watch it. VLX is a working name.',
     hero: { src: 'vlx-playing.png', alt: 'VLX playing a video, with the control bar showing chapters and time', size: [1280, 720], note: 'VLX’s own interface with sample titles. The picture behind the controls is a drawing, not a film.' },
@@ -84,8 +86,20 @@ export const PRODUCTS = [
       ['Studying a clip', 'Repeat a section, step frame by frame, take snapshots.'],
     ],
     story: 'Built with Tauri around the mpv video engine.',
-    goodToKnow: ['Windows first. The public installer is being prepared.'],
-    downloads: {},
+    goodToKnow: [
+      'Windows only for now.',
+      'The installer is not signed: choose “More info”, then “Run anyway”. It has not yet been tried on a clean computer.',
+      'Copy-protected discs and files do not play, and neither does AC-4 sound. DVD and Blu-ray menus are not shown.',
+      'Casting is little tried on real TVs.',
+      'The video engine (libmpv and FFmpeg) is an LGPL build; its source is published with it.',
+    ],
+    downloads: {
+      windows: { url: asset(VLX, 'VLX_0.1.0_x64-setup.exe'), note: 'Windows 10 or 11, 64-bit' },
+    },
+    more: [
+      { label: 'Third-party notices', url: asset(VLX, 'THIRD_PARTY_NOTICES.txt') },
+      { label: 'Video engine source and licences', url: `https://github.com/${SITE.repo}/releases/tag/vlx-engine-1` },
+    ],
   },
   {
     slug: 'story-maker',
