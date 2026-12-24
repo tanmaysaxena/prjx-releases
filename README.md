@@ -6,7 +6,7 @@ Installers and product pages for PRJX apps. **[Open the site](https://tanmaysaxe
 | --- | --- | --- |
 | [Haul](https://tanmaysaxena.github.io/prjx-releases/haul/) | Downloads that finish, where you want them | Windows, macOS, Linux |
 | [VLX](https://tanmaysaxena.github.io/prjx-releases/vlx/) | A clean video player | Coming soon |
-| [Story Maker](https://tanmaysaxena.github.io/prjx-releases/story-maker/) | An audio and video story studio | Coming soon |
+| [Story Maker](https://tanmaysaxena.github.io/prjx-releases/story-maker/) | An audio and video story studio | Windows |
 | [shepherd-x](https://tanmaysaxena.github.io/prjx-releases/shepherd-x/) | Guided tours for the web | Released |
 | [Camo](https://tanmaysaxena.github.io/prjx-releases/camo/) | A portable design system | Released |
 | [frameorelay](https://tanmaysaxena.github.io/prjx-releases/frameorelay/) | Agent skills for video jobs | Released |

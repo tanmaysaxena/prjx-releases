@@ -11,6 +11,7 @@ export const SITE = {
 /** A file in this repo's own releases. */
 const asset = (tag, file) => `https://github.com/${SITE.repo}/releases/download/${tag}/${file}`;
 const HAUL = 'haul-v0.21.2';
+const STORY = 'story-maker-v0.10.0';
 
 export const PRODUCTS = [
   {
@@ -21,10 +22,10 @@ export const PRODUCTS = [
     status: 'Early release',
     line: 'Downloads that finish, where you want them.',
     pitch: 'A download manager for people who pull big files and are tired of starting again.',
-    shots: [
-      { src: 'haul-list.png', alt: 'Haul’s download list with sample files, showing progress and buttons on each row' },
-      { src: 'haul-browsers.png', alt: 'Haul’s Browsers screen, where each browser is connected (sample data)' },
-      { src: 'haul-watch.png', alt: 'Haul’s Watch screen listing free titles to play (sample data)' },
+    hero: { src: 'haul-list.png', alt: 'Haul’s download list with sample files, showing progress and the actions on each row', size: [1280, 720], note: 'Haul’s own screens, with sample files.' },
+    show: [
+      { eyebrow: 'Your browser', title: 'Click in the browser, land in Haul', text: 'Haul finds the browsers on your computer and connects them one by one.', points: ['The browser’s copy is cancelled only after Haul has saved its own', 'If Haul is closed, the browser downloads as usual'], img: 'haul-browsers-close.png', alt: 'Haul’s Browsers screen, sample data', size: [1109, 640] },
+      { eyebrow: 'Watch', title: 'Find something free, press play', text: 'Browse openly shared film, music and software, and play while it downloads.', points: ['Play inside Haul or in your own player', 'Flash memory can clear what you have watched'], img: 'haul-watch-close.png', alt: 'Haul’s Watch screen, sample data', size: [1109, 720] },
     ],
     features: [
       ['Pick up where you left off', 'Resume after a pause, a quit or a crashed app, on servers that allow it.'],
@@ -65,7 +66,11 @@ export const PRODUCTS = [
     status: 'Coming soon',
     line: 'Your videos, without the clutter.',
     pitch: 'A clean, fast media player for people who want to open a file and watch it. VLX is a working name.',
-    shots: [],
+    hero: { src: 'vlx-playing.png', alt: 'VLX playing a video, with the control bar showing chapters and time', size: [1280, 720], note: 'VLX’s own interface with sample titles. The picture behind the controls is a drawing, not a film.' },
+    show: [
+      { eyebrow: 'Make it fit', title: 'One panel for speed, sound and picture', text: 'Change what you need while the video keeps playing.', points: ['Speed and sync', 'Sound, subtitles and picture'], img: 'vlx-adjust-close.png', alt: 'VLX’s Adjust panel open over a sample video', size: [720, 605] },
+      { eyebrow: 'Library', title: 'Your folders, ready to play', text: 'Add a folder and browse it by films, series or music.', points: ['Search and sort', 'Nothing leaves your computer'], img: 'vlx-library.png', alt: 'VLX’s library with made-up titles', size: [1280, 720] },
+    ],
     features: [
       ['Just watch', 'Open with a button, a drag or a double-click. Files, folders and playlists.'],
       ['Paste a link', 'Web video, streams, cameras and channel lists.'],
@@ -86,10 +91,16 @@ export const PRODUCTS = [
     slug: 'story-maker',
     name: 'Story Maker',
     kind: 'app',
-    status: 'Coming soon',
+    version: '0.10.0',
+    status: 'Early release',
     line: 'Stories people hear with their eyes closed.',
     pitch: 'An audio studio for solo storytellers, adult fiction included. Add pictures and it becomes a video.',
-    shots: [],
+    hero: { src: 'sm-editor.png', alt: 'Story Maker’s timeline with voice, music, rain and thunder for a sample story', size: [1440, 450], note: 'Story Maker’s own screens, with a made-up story and test voices.' },
+    show: [
+      { eyebrow: 'Voices', title: 'Play the whole cast yourself', text: 'Pick a recorded line and change who is speaking.', points: ['Female or male, young to older, smooth to gravelly', 'Put the voice anywhere around the listener, or walk it past'], img: 'sm-voice-close.png', alt: 'Story Maker’s voice controls for a sample line', size: [670, 656] },
+      { eyebrow: 'Sounds', title: 'Rain, thunder, doors: ready to drop in', text: 'Browse by category, listen, then add to the timeline.', points: ['1,696 CC0 sounds in the public edition', 'Bring your own folders too'], img: 'sm-sounds-close.png', alt: 'Story Maker’s weather sounds beside the timeline', size: [720, 656] },
+      { eyebrow: 'Projects', title: 'Seasons and episodes, kept in order', text: 'Each project lives in a folder you choose, sounds included.', points: ['See each episode’s length and tracks at a glance', 'No account and no cloud'], img: 'sm-projects-close.png', alt: 'Story Maker’s episode list for a sample project', size: [1440, 300] },
+    ],
     features: [
       ['Put the listener inside the scene', 'Place a voice anywhere around their head, or walk it past mid-sentence.'],
       ['Make a line sound far off', 'Muffle it, put it on the phone or under water, add echo.'],
@@ -103,8 +114,16 @@ export const PRODUCTS = [
       ['Narrated videos', 'Turn a finished story into a wide, tall or square video.'],
     ],
     story: 'Built with Electron and React, using FFmpeg for video.',
-    goodToKnow: ['The public edition ships a smaller sound library: only sounds cleared for sharing.', 'No account and no cloud.'],
-    downloads: {},
+    goodToKnow: [
+      'Windows only for now.',
+      'The installer is not signed: choose “More info”, then “Run anyway”. It has not yet been tried on a clean computer.',
+      'This public edition ships 1,696 sounds, the ones marked CC0. It includes sounds for adult fiction.',
+      'No account and no cloud.',
+    ],
+    downloads: {
+      windows: { url: asset(STORY, 'Story-Maker-0.10.0-win.exe'), note: 'Windows 10 or 11, 64-bit' },
+    },
+    more: [{ label: 'Third-party notices', url: asset(STORY, 'story-THIRD_PARTY_NOTICES.txt') }],
   },
   {
     slug: 'shepherd-x',
@@ -114,7 +133,10 @@ export const PRODUCTS = [
     status: 'Released',
     line: 'Guided tours that stay on screen.',
     pitch: 'Guided tours for the web with a Shepherd-style API, no runtime dependencies, MIT licensed.',
-    shots: [],
+    hero: { src: 'sx-desktop.png', alt: 'A shepherd-x tour bubble pointing at its target, with progress dots and Back and Next', size: [1280, 720], note: 'The example page that ships with the library.' },
+    show: [
+      { eyebrow: 'Phones', title: 'The bubble stays on screen', text: 'Where there is no room on a side, it flips, shifts or docks.', points: ['Follows rotation, zoom and scrolling', 'Touch targets of 44 px'], img: 'sx-phone.png', alt: 'The same tour on a phone-sized screen', size: [780, 1560], phone: true },
+    ],
     features: [
       ['Always visible', 'The bubble flips, shifts, then docks as a sheet on small screens.'],
       ['Follows the page', 'Resizes, rotation, pinch zoom, scrolling and moving targets.'],
@@ -135,7 +157,7 @@ export const PRODUCTS = [
     status: 'Released',
     line: 'One design system, any project’s skin.',
     pitch: 'A portable design system for web apps on Tailwind CSS v4: colours, type, spacing, surfaces and motion.',
-    shots: [],
+    hero: { src: 'camo-themes.png', alt: 'The same sample screen twice, built from Camo classes: one with a green accent, one with violet', size: [1280, 488], note: 'A sample screen built from Camo’s classes. Only the accent token differs.' },
     features: [
       ['One vocabulary', '137 design tokens, with the same names in every project.'],
       ['Override, don’t fork', 'A project’s config holds only its differences.'],
@@ -156,7 +178,14 @@ export const PRODUCTS = [
     status: 'Released',
     line: 'A script, or a whole book, into finished video.',
     pitch: 'Agent skills that run Frameo video jobs, keeping many scenes continuous, on style and inside an approved budget.',
-    shots: [],
+    flow: [
+      ['Script or book', 'You bring the story.'],
+      ['Plan', 'Scenes, cast, voices and a validated job.'],
+      ['One approval', 'The total cost, before anything is spent.'],
+      ['Clips', 'Each opens on the real last frame of the one before.'],
+      ['Review', 'Frames are checked for identity, style and joins.'],
+      ['Finished cut', 'Voices, sound and order, ready to watch.'],
+    ],
     features: [
       ['Whole books', 'Finds the chapters, builds one series bible and plans each chapter with its own credit cap.'],
       ['Continuity', 'Each shot in a scene opens on the real last frame of the one before.'],

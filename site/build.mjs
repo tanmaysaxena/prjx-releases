@@ -57,18 +57,32 @@ export function home() {
 <section id="tools"><h2>Developer tools</h2>${cards('tool', './')}</section>`);
 }
 
+/** A screenshot in a window frame. It opens full size, which helps on a phone. */
+const frame = (name, src, alt, [w, h], { phone, eager } = {}) => `<figure class="window${phone ? ' phone' : ''}"><figcaption aria-hidden="true"><i></i><i></i><i></i><span>${esc(name)}</span></figcaption><a href="../assets/${esc(src)}"><img src="../assets/${esc(src)}" alt="${esc(alt)}" width="${w}" height="${h}"${eager ? '' : ' loading="lazy"'}></a></figure>`;
+
+const stage = (p) => (p.hero
+  ? `<div class="stage">${frame(p.name, p.hero.src, p.hero.alt, p.hero.size, { eager: true })}<p class="caption">${esc(p.hero.note)}</p></div>`
+  : p.flow ? `<ol class="flow">${p.flow.map(([t, d]) => `<li><h3>${esc(t)}</h3><p>${esc(d)}</p></li>`).join('')}</ol>` : '');
+
+/** Picture and benefit, side by side, the sides taking turns. */
+const rows = (p) => (p.show ?? []).map((s) => `<section class="feature${s.phone ? ' narrow' : ''}">
+<div><span class="eyebrow">${esc(s.eyebrow)}</span><h2>${esc(s.title)}</h2><p>${esc(s.text)}</p><ul>${s.points.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>
+${frame(p.name, s.img, s.alt, s.size, { phone: s.phone })}
+</section>`).join('\n');
+
 export function product(p) {
   const soon = p.status === 'Coming soon';
   const get = p.kind === 'app'
     ? downloads(p)
     : `<pre><code>${esc(p.install)}</code></pre><div class="row"><a class="btn primary" href="${esc(p.link.url)}">${esc(p.link.label)}</a></div>`;
-  return page(`${p.name}: ${p.line}`, p.pitch, '../', `<section class="hero">
+  return page(`${p.name}: ${p.line}`, p.pitch, '../', `<section class="hero center">
 <span class="tag${soon ? ' off' : ''}">${esc(p.status)}${p.version ? ` · ${esc(p.version)}` : ''}</span>
 <h1>${esc(p.name)}</h1><p class="line">${esc(p.line)}</p><p>${esc(p.pitch)}</p>
 ${get}
 ${soon ? `<p class="more"><a href="${issue('interest', `Tell me when ${p.name} is ready`)}">Ask to be told when it is ready</a></p>` : ''}
 </section>
-${p.shots.length ? `<section class="shots">${p.shots.map((s) => `<img src="../assets/${esc(s.src)}" alt="${esc(s.alt)}" loading="lazy">`).join('')}</section>` : ''}
+${stage(p)}
+${rows(p)}
 <section><h2>What you can do</h2>${pairs(p.features)}</section>
 <section><h2>Made for</h2>${pairs(p.uses)}</section>
 <section><h2>How it is built</h2><p>${esc(p.story)}</p></section>
