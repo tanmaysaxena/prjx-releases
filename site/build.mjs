@@ -104,6 +104,14 @@ export function build() {
   write('', home());
   for (const p of PRODUCTS) write(`${p.slug}/`, product(p));
   write('licence/', page(`Licence: ${SITE.name}`, 'The terms for the apps on this site.', '../', `<section><h1>Licence</h1><pre class="wrap">${esc(readFileSync('LICENSE', 'utf8'))}</pre></section>`));
+  // Asked for by the Chrome Web Store. The same words as docs/privacy-extension.md in Haul's own repository.
+  write('haul/privacy/', page('Privacy: Haul capture', 'What the Haul capture browser extension reads and where it goes.', '../../', `<section><h1>Privacy: Haul capture</h1>
+<p>Haul capture hands downloads from your browser to the Haul app on the same computer.</p>
+<h2>What it reads</h2><p>Only to do that: the address of a file or video you download, the page it came from, the page’s title and tags, your browser’s user agent, and the cookies for the file’s site so a signed-in download works. It also notices which video files a page loads, to offer them.</p>
+<h2>Where it goes</h2><p>Only to the Haul app on your computer. The extension sends nothing to us or to anyone else. Haul then fetches the file from the site it came from.</p>
+<h2>What is kept</h2><p>Your settings, in the browser. Haul keeps your list of downloads on your computer.</p>
+<p>No selling, advertising, analytics or remote code.</p>
+<p>Questions: <a href="https://github.com/${SITE.repo}/issues">open an issue</a>. Last updated 25 December 2026.</p></section>`));
   cpSync('site/styles.css', `${OUT}/styles.css`);
   cpSync('site/assets', `${OUT}/assets`, { recursive: true });
   // The list Haul's marketplace reads. An edit pushed here reaches every copy without a new version.
