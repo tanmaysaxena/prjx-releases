@@ -114,8 +114,9 @@ html { scroll-padding-top: var(--strip); }
     .feature, .feature:nth-of-type(odd), .feature.narrow { grid-template-columns: minmax(0, 1fr); gap: 20px; }
     .feature:nth-of-type(odd) > div { order: 0; }
   }
-  /* On a phone the hero picture runs off both sides, so it reads bigger. */
-  @media (max-width: 800px) { main { overflow-x: clip; } .stage .tilt { width: 120vw; margin-inline: calc(50% - 60vw); } }
+  /* On a phone the hero picture takes nearly the whole screen. It is laid out to fit; only the start of its movement
+     is bigger than the screen, so with no movement nothing is cut off. */
+  @media (max-width: 800px) { main { overflow-x: clip; } .stage .tilt { width: calc(100vw - 16px); margin-inline: calc(50% - 50vw + 8px); } }
   /* Phones keep two cards to a row, so the cards are tightened to fit. */
   @media (max-width: 800px) {
     .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }

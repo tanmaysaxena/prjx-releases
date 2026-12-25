@@ -18,14 +18,14 @@ if (window.gsap && window.ScrollTrigger && window.SplitText) {
       gsap.from('.hero > :not(h1)', { y: 24, opacity: 0, stagger: 0.09, duration: 0.6, delay: 0.25, ease: 'power3.out' });
     }
 
-    // The hero picture starts leaning back and stands up from the first scroll, ending at 100% of its room: a picture
-    // wider than the screen (phones) shrinks to fit it. It is
-    // upright by the time it reaches the middle of the screen, before the next section comes in.
+    // The hero picture starts leaning back and stands up from the first scroll. On a phone it starts bigger than the
+    // screen and shrinks to fit, and has finished by the time its top is half way up.
     const tilt = document.querySelector('.tilt');
     if (tilt) {
-      gsap.fromTo(tilt, { rotateX: 28, z: -77, scale: 0.9, opacity: 0.9, filter: 'blur(1px)' }, {
-        rotateX: 0, z: 0, scale: () => Math.min(1, document.documentElement.clientWidth / tilt.offsetWidth), opacity: 1, filter: 'blur(0px)', ease: 'none',
-        scrollTrigger: { trigger: '.stage', start: 0, end: 'center center', scrub: 0.3, invalidateOnRefresh: true },
+      const phone = matchMedia('(max-width: 800px)').matches;
+      gsap.fromTo(tilt, { rotateX: 28, z: -77, scale: phone ? 1.12 : 0.9, opacity: 0.9, filter: 'blur(1px)' }, {
+        rotateX: 0, z: 0, scale: 1, opacity: 1, filter: 'blur(0px)', ease: 'none',
+        scrollTrigger: { trigger: '.stage', start: 0, end: phone ? 'top 45%' : 'center center', scrub: 0.3, invalidateOnRefresh: true },
       });
     }
 
