@@ -1,12 +1,12 @@
-version: 0.27.1
+version: 0.27.2
 files:
-  - url: https://github.com/tanmaysaxena/prjx-releases/releases/download/haul-v0.27.1/Haul-0.27.1-linux-x86_64.AppImage
-    sha512: iecLCUJc53YW4/KitMYv6mbjJ6TsM3O75wJoJU4YVFe44esCOPOuuceL/lOMjI0pAL0rBW8XxVj6XXHAu1AcRA==
-    size: 132775828
-    blockMapSize: 139176
-  - url: https://github.com/tanmaysaxena/prjx-releases/releases/download/haul-v0.27.1/Haul-0.27.1-linux-amd64.deb
-    sha512: fzw5i23WqO1vR5+t6RPiodmryq/yX7Fm3pedbVTmvkxdfnUAQEfh/w3GiHLjQ20dJvxTZQgmacBrUXIDPJgIwA==
-    size: 106037976
-path: https://github.com/tanmaysaxena/prjx-releases/releases/download/haul-v0.27.1/Haul-0.27.1-linux-x86_64.AppImage
-sha512: iecLCUJc53YW4/KitMYv6mbjJ6TsM3O75wJoJU4YVFe44esCOPOuuceL/lOMjI0pAL0rBW8XxVj6XXHAu1AcRA==
-releaseDate: '2026-12-25T09:32:13.865Z'
+  - url: https://github.com/tanmaysaxena/prjx-releases/releases/download/haul-v0.27.2/Haul-0.27.2-linux-x86_64.AppImage
+    sha512: ATDdWkBoSUetDVAdhTFkq5Q2y5PPyvLTW0rOpoGvp8DDeHp8D09aX2bOS6yzI6/VW0SpcKi4jmKm1ddwr4PGKw==
+    size: 132776243
+    blockMapSize: 139591
+  - url: https://github.com/tanmaysaxena/prjx-releases/releases/download/haul-v0.27.2/Haul-0.27.2-linux-amd64.deb
+    sha512: 4dOokk6DyYV4ARf/sZgbMj2Z2TT/hjAzEpxD3O+vzd86SOt/lX9VNFYzhE4RLjn9ZJTucsKw5TkjV53ptvG3uA==
+    size: 106045612
+path: https://github.com/tanmaysaxena/prjx-releases/releases/download/haul-v0.27.2/Haul-0.27.2-linux-x86_64.AppImage
+sha512: ATDdWkBoSUetDVAdhTFkq5Q2y5PPyvLTW0rOpoGvp8DDeHp8D09aX2bOS6yzI6/VW0SpcKi4jmKm1ddwr4PGKw==
+releaseDate: '2026-12-25T10:35:05.508Z'

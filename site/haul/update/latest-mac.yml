@@ -1,8 +1,8 @@
-version: 0.27.1
+version: 0.27.2
 files:
-  - url: https://github.com/tanmaysaxena/prjx-releases/releases/download/haul-v0.27.1/Haul-0.27.1-mac-arm64.dmg
-    sha512: 7pot1Ms3lrGyY47P1KdYOZjVyR1AnPMWoe00kQDwADJyrRYUPwLfvnIImYnMPFhGkG218VjUBQTcg8JJspf8wA==
-    size: 125355890
-path: https://github.com/tanmaysaxena/prjx-releases/releases/download/haul-v0.27.1/Haul-0.27.1-mac-arm64.dmg
-sha512: 7pot1Ms3lrGyY47P1KdYOZjVyR1AnPMWoe00kQDwADJyrRYUPwLfvnIImYnMPFhGkG218VjUBQTcg8JJspf8wA==
-releaseDate: '2026-12-25T09:26:55.024Z'
+  - url: https://github.com/tanmaysaxena/prjx-releases/releases/download/haul-v0.27.2/Haul-0.27.2-mac-arm64.dmg
+    sha512: 0tE+iPx1dh0siUOdBHW2vk+6IDdBlm0g2h4q6ZrTLFshRiQ3HkP6H0QWewdKvzn3eUShAeI9dgL3VMqTgzNfEA==
+    size: 125370896
+path: https://github.com/tanmaysaxena/prjx-releases/releases/download/haul-v0.27.2/Haul-0.27.2-mac-arm64.dmg
+sha512: 0tE+iPx1dh0siUOdBHW2vk+6IDdBlm0g2h4q6ZrTLFshRiQ3HkP6H0QWewdKvzn3eUShAeI9dgL3VMqTgzNfEA==
+releaseDate: '2026-12-25T10:29:18.779Z'
