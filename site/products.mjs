@@ -33,7 +33,7 @@ export const PRODUCTS = [
     highlights: {
       title: 'From click to couch, in one app',
       items: [
-        ['A video player built in', 'Press play inside Haul, even while the title is still downloading. Heavier formats open in VLX.', 'play_circle'],
+        ['A video player built in', 'Press play while it is still downloading, and come back later to carry on where you stopped. Heavier formats open in VLX.', 'play_circle'],
         ['Cast to all your devices*', 'Send a title to your TV with pause, seek and volume. *Apple TV, Chromecast and DLNA. Windows, with VLX.', 'cast'],
         ['Torrents and downloads together', 'One list for both, with their own folders for not started, in progress and completed.', 'layers'],
         ['Flash memory', 'Watched titles clear themselves after the days you choose, so your drive stays free. You switch it on.', 'auto_delete'],
@@ -45,7 +45,7 @@ export const PRODUCTS = [
       ['Get there faster', 'On servers that limit each connection, one file is split into up to 32 parts.', 'speed'],
       ['Click in your browser, land in Haul', 'Choose the folder and start, or tell it to stop asking.', 'ads_click'],
       ['Grab the video you’re watching', 'Press Haul on the player and pick a file, with its size shown.', 'video_library'],
-      ['Follow what you like', 'A marketplace of news, games and documentary feeds, added with one press.', 'storefront'],
+      ['A marketplace inside the app', 'Game shelves with covers, headlines and documentaries. Pages open in Haul and downloads land in your list.', 'storefront'],
       ['Another country, one switch', 'Route Haul’s downloads through a built-in route or your provider’s proxy.', 'public'],
       ['Set it and forget it', 'Folder rules, queue timetables and a tray icon that keeps working.', 'schedule'],
       ['Updates itself', 'New versions download inside the app. You choose when to install.', 'system_update'],
