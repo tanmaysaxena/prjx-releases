@@ -9,13 +9,22 @@ const PLATFORMS = [['windows', 'Windows'], ['mac', 'macOS'], ['linux', 'Linux']]
 export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const issue = (template, title) => `https://github.com/${SITE.repo}/issues/new?template=${template}.yml&title=${encodeURIComponent(title)}`;
 
-/** A button per platform. One that has no build is there but off, and says so on hover, focus or tap. */
+// Platform marks at 20px. The Apple path is from Simple Icons (CC0); the other two are drawn here.
+const LOGOS = {
+  windows: 'M0 0h11.4v11.4H0zM12.6 0H24v11.4H12.6zM0 12.6h11.4V24H0zM12.6 12.6H24V24H12.6z',
+  mac: 'M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701',
+  // A penguin: body with the belly and eyes cut out, and two feet.
+  linux: 'M12 0c-3 0-4.6 2.2-4.6 5.2 0 2 .1 2.900-1 4.6C4.8 12.3 3.5 14.600 3.5 17c0 1 .2 1.800.6 2.500L7 21.500c1.400.600 3.100.900 5 .9s3.600-.3 5-.9l2.9-2c.4-.7.6-1.500.6-2.500 0-2.400-1.3-4.700-2.9-7.200-1.100-1.700-1-2.600-1-4.600C16.6 2.200 15 0 12 0zM10.2 4a1 1.300 0 1 1 0 2.600 1 1.300 0 0 1 0-2.600zM13.8 4a1 1.300 0 1 1 0 2.600 1 1.300 0 0 1 0-2.600zM12 10c1.9 0 4.500 4.300 4.500 7.300 0 2.300-2 3.200-4.5 3.2s-4.5-.9-4.5-3.200C7.5 14.300 10.1 10 12 10zM4.6 19l4.300 2.700c.9.600.6 2.300-.8 2.300H3c-1.3 0-2-.9-1.5-2zM19.4 19l-4.3 2.700c-.9.600-.6 2.300.8 2.3H21c1.3 0 2-.9 1.5-2z',
+};
+const logo = (key) => `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="${LOGOS[key]}"/></svg>`;
+
+/** The three platforms side by side. One that has no build is there but off, and says so on hover, focus or tap. */
 export function downloads(p) {
-  return `<div class="row">${PLATFORMS.map(([key, name]) => {
+  return `<p class="get">Download installation package for</p><div class="row platforms">${PLATFORMS.map(([key, name]) => {
     const d = p.downloads[key];
     return d
-      ? `<span class="pick"><a class="btn primary" href="${esc(d.url)}">Download for ${name}</a><small>${esc(d.note)}</small></span>`
-      : `<span class="pick soon" data-tip="Coming soon"><button class="btn" type="button" aria-disabled="true" aria-describedby="soon-${p.slug}-${key}">${name}</button><span class="sr" id="soon-${p.slug}-${key}">Coming soon</span></span>`;
+      ? `<span class="pick"><a class="btn primary" href="${esc(d.url)}">${logo(key)}${name}</a><small>${esc(d.note)}</small></span>`
+      : `<span class="pick soon" data-tip="Coming soon"><button class="btn" type="button" aria-disabled="true" aria-describedby="soon-${p.slug}-${key}">${logo(key)}${name}</button><span class="sr" id="soon-${p.slug}-${key}">Coming soon</span></span>`;
   }).join('')}</div>${p.more ? `<p class="more">${p.more.map((m) => `<a href="${esc(m.url)}">${esc(m.label)}</a>`).join(' · ')}</p>` : ''}`;
 }
 
@@ -45,8 +54,8 @@ ${body}
 
 const cards = (kind, root) => `<ul class="cards">${PRODUCTS.filter((p) => p.kind === kind).map((p) => `
 <li><a class="card" href="${root}${p.slug}/">
-<span class="tag${p.status === 'Coming soon' ? ' off' : ''}">${esc(p.status)}</span>
-<h3>${esc(p.name)}</h3><p>${esc(p.line)}</p>
+<h3>${esc(p.name)}</h3>
+<span class="tag${p.status === 'Coming soon' ? ' off' : ''}">${esc(p.status)}</span><p>${esc(p.line)}</p>
 </a></li>`).join('')}</ul>`;
 
 const pairs = (list) => `<ul class="grid">${list.map(([t, d]) => `<li><h3>${esc(t)}</h3><p>${esc(d)}</p></li>`).join('')}</ul>`;
@@ -76,8 +85,8 @@ export function product(p) {
     ? downloads(p)
     : `<pre><code>${esc(p.install)}</code></pre><div class="row"><a class="btn primary" href="${esc(p.link.url)}">${esc(p.link.label)}</a></div>`;
   return page(`${p.name}: ${p.line}`, p.pitch, '../', `<section class="hero center">
-<span class="tag${soon ? ' off' : ''}">${esc(p.status)}${p.version ? ` · ${esc(p.version)}` : ''}</span>
-<h1>${esc(p.name)}</h1><p class="line">${esc(p.line)}</p><p>${esc(p.pitch)}</p>
+<h1>${esc(p.name)}</h1>
+<span class="tag${soon ? ' off' : ''}">${esc(p.status)}${p.version ? ` · ${esc(p.version)}` : ''}</span><p class="line">${esc(p.line)}</p><p>${esc(p.pitch)}</p>
 ${get}
 ${soon ? `<p class="more"><a href="${issue('interest', `Tell me when ${p.name} is ready`)}">Ask to be told when it is ready</a></p>` : ''}
 </section>
