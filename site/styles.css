@@ -129,6 +129,9 @@ html { scroll-padding-top: var(--strip); }
     .cards .icon svg { width: 20px; height: 20px; }
     .cards .steps li { padding: 0 0 12px; }
     .cards .steps li::before { position: static; width: 22px; height: 22px; margin-bottom: 4px; }
+    /* The install cards are the exception: one swipeable row, each 65% of the screen, the next one showing. */
+    #install .cards { display: flex; flex-wrap: nowrap; justify-content: safe center; gap: 12px; margin-inline: -20px; padding: 4px 20px 12px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-padding-inline: 20px; overscroll-behavior-x: contain; }
+    #install .cards > li { flex: 0 0 65vw; scroll-snap-align: start; }
   }
   @media (max-width: 480px) { .row.platforms { gap: 8px; } .platforms .btn { padding: 10px 6px; gap: 6px; } }
   @media (prefers-reduced-motion: reduce) { .btn { transition: none; } a.btn:hover { transform: none; } }

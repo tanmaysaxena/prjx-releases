@@ -54,7 +54,7 @@ const platforms = (p) => PLATFORMS.filter(([key]) => p.downloads[key]);
 const WHY = 'The installer is not signed yet, so your computer does not know who made it and stops it once. Allow it only if you downloaded it from this page.';
 
 /** The steps on the page, and for each platform the same steps in a window that opens with the download. */
-const installGuide = (p) => `<section id="install">${heading('Install in three steps')}<p class="why">${WHY}</p><ul class="cards">${platforms(p).map(([key, name]) =>
+const installGuide = (p) => `<section id="install">${heading('Install in three steps')}<p class="why">${WHY}</p><ul class="cards" tabindex="0" aria-label="Install steps for each system">${platforms(p).map(([key, name]) =>
   card(`<span class="icon" aria-hidden="true">${logo(key)}</span><h3 class="ds-h2-card">${name}</h3>${steps(p, key)}`)).join('')}</ul></section>
 ${platforms(p).map(([key, name]) => `<dialog class="guide" id="guide-${key}" aria-labelledby="guide-${key}-title"><span class="icon" aria-hidden="true">${logo(key)}</span><h2 class="ds-h2-card" id="guide-${key}-title">Your download has started. Allow it on ${name}:</h2>${steps(p, key)}<p class="fine">${WHY}</p><form method="dialog"><button class="btn primary">Got it</button></form></dialog>`).join('')}`;
 
