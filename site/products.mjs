@@ -13,7 +13,7 @@ export const SITE = {
 const asset = (tag, file) => `https://github.com/${SITE.repo}/releases/download/${tag}/${file}`;
 const HAUL = 'haul-v0.28.0';
 const STORY = 'story-maker-v0.10.0';
-const VLX = 'vlx-v0.1.0';
+const VLX = 'vlx-v0.2.0';
 
 export const PRODUCTS = [
   {
@@ -68,7 +68,7 @@ export const PRODUCTS = [
     icon: 'play_circle',
     name: 'VLX',
     kind: 'app',
-    version: '0.1.0',
+    version: '0.2.0',
     status: 'Early release',
     line: 'Your videos, without the clutter.',
     pitch: 'A clean, fast media player for people who want to open a file and watch it.',
@@ -80,7 +80,10 @@ export const PRODUCTS = [
     features: [
       ['Just watch', 'Open with a button, a drag or a double-click. Files, folders and playlists.', 'play_circle'],
       ['Paste a link', 'Web video, streams, cameras and channel lists.', 'link'],
-      ['Play the heavy stuff', '4K 10-bit HEVC on your graphics card, and AV1 too.', 'hd'],
+      ['Play the heavy stuff', '4K AV1 and H.264, on your graphics card where it can decode them.', 'hd'],
+      ['Save a copy your way', 'The whole film or a section, without loss or as MP4, MKV, WebM or music.', 'transform'],
+      ['Find missing subtitles', 'Search OpenSubtitles from the player, with your own free key.', 'subtitles'],
+      ['Skip the intro', 'A button while a series’ intro plays, found by its chapter or by the sound that episodes share.', 'skip_next'],
       ['Make it fit', 'Speed, sync, equaliser, subtitle style and picture in one panel.', 'tune'],
       ['Send it to the TV', 'Cast to Apple TV, Chromecast and DLNA.', 'cast'],
       ['Keep it private', 'No accounts and no telemetry.', 'lock'],
@@ -91,7 +94,7 @@ export const PRODUCTS = [
     ],
     story: 'Built with Tauri around the mpv video engine.',
     downloads: {
-      windows: { url: asset(VLX, 'VLX_0.1.0_x64-setup.exe'), note: 'Windows 10 or 11, 64-bit' },
+      windows: { url: asset(VLX, 'VLX_0.2.0_x64-setup.exe'), note: 'Windows 10 or 11, 64-bit' },
     },
     more: [
       { label: 'Third-party notices', url: asset(VLX, 'THIRD_PARTY_NOTICES.txt') },
