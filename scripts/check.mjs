@@ -27,6 +27,15 @@ for (const p of PRODUCTS.filter((x) => x.kind === 'app' && x.status !== 'Coming 
   const html = readFileSync(`dist/${p.slug}/index.html`, 'utf8');
   for (const key of Object.keys(p.downloads)) assert.ok(html.includes(`id="guide-${key}"`), `${p.slug}: no install steps for ${key}`);
 }
+// Whoever downloads Story Maker and whoever is updated get the same file.
+const STORY_LIST = 'site/story-maker/update/latest.yml';
+if (existsSync(STORY_LIST)) {
+  const list = readFileSync(STORY_LIST, 'utf8');
+  const story = PRODUCTS.find((p) => p.slug === 'story-maker');
+  assert.match(list, new RegExp(`^version: ${story.version.replaceAll('.', '\\.')}$`, 'm'), 'the update list of Story Maker and its page name different versions');
+  assert.ok(list.includes(story.downloads.windows.url), 'the update list of Story Maker and its page name different installers');
+  assert.equal(readFileSync(STORY_LIST.replace('site/', 'dist/'), 'utf8'), list, 'the update list of Story Maker is not on the site');
+}
 if (process.argv.includes('--online')) {
   for (const p of PRODUCTS) {
     for (const d of [...Object.values(p.downloads ?? {}), ...(p.more ?? [])]) {

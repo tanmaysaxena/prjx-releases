@@ -12,6 +12,13 @@ Every page comes from `site/products.mjs`. `npm run check` builds into `dist/` a
 
 A platform with no entry in `downloads` shows a switched-off "Coming soon" button.
 
+## A new version of Story Maker
+
+Commit the version and its `CHANGELOG.md` entry in the app's repo, then here:
+`node scripts/publish-story.mjs <version> --dry-run`, and without `--dry-run` to publish. It builds the public edition
+(CC0 sounds only), releases it, moves the download page and writes `site/story-maker/update/latest.yml`, which
+installed public copies read. Your own copy is separate: `pnpm update:mine` in the app's repo.
+
 ## A new version of VLX
 
 VLX is built here from a throwaway copy, with the engine of the `vlx-engine-1` release. Use a drive with 20 GB free.
