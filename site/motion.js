@@ -63,6 +63,15 @@ for (const link of document.querySelectorAll('[data-install]')) {
   link.addEventListener('click', () => document.getElementById(`guide-${link.dataset.install}`)?.showModal());
 }
 
+// A film plays only while it can be seen, and stays on its still where less motion is asked for.
+const films = document.querySelectorAll('video.film');
+if (films.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const watch = new IntersectionObserver((seen) => {
+    for (const { target, isIntersecting } of seen) if (isIntersecting) target.play().catch(() => {}); else target.pause();
+  });
+  films.forEach((film) => watch.observe(film));
+}
+
 // Camo's card hover (its classes are CSS only): a light under the pointer, a slight tilt towards it, one sweep.
 for (const card of document.querySelectorAll('.card-fx')) {
   const band = card.querySelector('.light-sweep');

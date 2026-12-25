@@ -95,6 +95,12 @@ html { scroll-padding-top: var(--strip); }
   .window figcaption i { width: 9px; height: 9px; border-radius: var(--radius-pill); background: var(--color-stroke-hard); }
   .window figcaption span { margin-left: 6px; }
   .window a, .window img { display: block; width: 100%; height: auto; }
+  /* A film behind an app's controls. Sizes inside follow the screen's own width, as the app's would. */
+  .screen { position: relative; overflow: hidden; container-type: inline-size; background: var(--color-surface-base); }
+  /* The trailer is wider than the screen and carries black bars: enlarged until they fall outside. */
+  .screen .film { position: absolute; max-width: none; object-fit: cover; transform: scale(1.33); }
+  .screen .pane { position: absolute; border-radius: 0.95cqw; border: 1px solid color-mix(in srgb, var(--color-content-primary) 14%, transparent); background: color-mix(in srgb, var(--color-surface-base) 55%, transparent); backdrop-filter: blur(max(10px, 1.8cqw)); }
+  .screen img { position: absolute; inset: 0; width: 100%; height: 100%; }
   .window.phone { width: min(300px, 100%); margin: 0 auto; }
   .caption { margin: 12px 0 0; text-align: center; font-size: var(--text-body-sm); color: var(--color-content-tertiary); }
 

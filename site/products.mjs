@@ -72,9 +72,9 @@ export const PRODUCTS = [
     status: 'Early release',
     line: 'Your videos, without the clutter.',
     pitch: 'A clean, fast media player for people who want to open a file and watch it.',
-    hero: { src: 'vlx-playing.png', alt: 'VLX playing a video, with the control bar showing chapters and time', size: [1280, 720], note: 'VLX’s own interface with sample titles.' },
+    hero: { src: 'vlx-playing.png', live: { ui: 'vlx-playing-ui.png', panes: [[16, 611, 1248, 93]], crop: [0, 0, 1280, 720] }, alt: 'VLX playing a video, with the control bar showing chapters and time', size: [1280, 720], note: 'VLX’s own interface. Film: Sintel trailer © Blender Foundation, CC BY 3.0.' },
     show: [
-      { eyebrow: 'Make it fit', title: 'One panel for speed, sound and picture', text: 'Change what you need while the video keeps playing.', points: ['Speed and sync', 'Sound, subtitles and picture'], img: 'vlx-adjust-close.png', alt: 'VLX’s Adjust panel open over a sample video', size: [720, 605] },
+      { eyebrow: 'Make it fit', title: 'One panel for speed, sound and picture', text: 'Change what you need while the video keeps playing.', points: ['Speed and sync', 'Sound, subtitles and picture'], img: 'vlx-adjust-close.png', live: { ui: 'vlx-adjust-ui.png', panes: [[344, 17, 360, 575]], crop: [560, 0, 720, 605] }, alt: 'VLX’s Adjust panel open over a sample video', size: [720, 605] },
       { eyebrow: 'Library', title: 'Your folders, ready to play', text: 'Add a folder and browse it by films, series or music.', points: ['Search and sort', 'Nothing leaves your computer'], img: 'vlx-library.png', alt: 'VLX’s library with made-up titles', size: [1280, 720] },
     ],
     features: [

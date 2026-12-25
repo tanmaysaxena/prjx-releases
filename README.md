@@ -19,4 +19,4 @@ Installers and product pages for PRJX apps. **[Open the site](https://tanmaysaxe
 
 [Adding a product or a new version](docs/maintaining.md)
 
-Pages use Camo (Apache-2.0), Material Design icons by Google (Apache-2.0) and GSAP (its own no-charge licence).
+The VLX page plays the Sintel trailer, © Blender Foundation | durian.blender.org, CC BY 3.0. Pages use Camo (Apache-2.0), Material Design icons by Google (Apache-2.0) and GSAP (its own no-charge licence).

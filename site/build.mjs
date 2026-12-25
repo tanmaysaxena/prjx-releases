@@ -114,16 +114,28 @@ export function home() {
 }
 
 /** A screenshot in a window frame. It opens full size, which helps on a phone. */
-const frame = (name, src, alt, [w, h], { phone, eager } = {}) => `<figure class="window${phone ? ' phone' : ''}"><figcaption aria-hidden="true"><i></i><i></i><i></i><span>${esc(name)}</span></figcaption><a href="../assets/${esc(src)}"><img src="../assets/${esc(src)}" alt="${esc(alt)}" width="${w}" height="${h}"${eager ? '' : ' loading="lazy"'}></a></figure>`;
+/**
+ * A screen with a film playing behind the app's controls. `crop` is the part of the 1280 × 720 picture this screen
+ * shows, so a close-up shows the same part of the film as the still it replaces. `panes` are where the app's glass
+ * panels sit: each blurs the film under it.
+ */
+const FILM = 'sintel_trailer-720p.mp4';
+const live = ({ ui, panes, crop: [x, y, cw, ch] }, alt, [w, h]) => {
+  const pc = (v, of) => `${+((v / of) * 100).toFixed(3)}%`;
+  return `<div class="screen" role="img" aria-label="${esc(alt)}" style="aspect-ratio:${w}/${h}"><video class="film" src="../assets/${FILM}#t=12" muted loop playsinline preload="metadata" aria-hidden="true" style="left:${pc(-x, cw)};top:${pc(-y, ch)};width:${pc(1280, cw)};height:${pc(720, ch)}"></video>${panes.map(([px, py, pw, ph]) =>
+    `<span class="pane" style="left:${pc(px, w)};top:${pc(py, h)};width:${pc(pw, w)};height:${pc(ph, h)}"></span>`).join('')}<img src="../assets/${esc(ui)}" alt="" width="${w}" height="${h}"></div>`;
+};
+
+const frame = (name, src, alt, [w, h], { phone, eager, film } = {}) => film ? `<figure class="window"><figcaption aria-hidden="true"><i></i><i></i><i></i><span>${esc(name)}</span></figcaption>${live(film, alt, [w, h])}</figure>` : `<figure class="window${phone ? ' phone' : ''}"><figcaption aria-hidden="true"><i></i><i></i><i></i><span>${esc(name)}</span></figcaption><a href="../assets/${esc(src)}"><img src="../assets/${esc(src)}" alt="${esc(alt)}" width="${w}" height="${h}"${eager ? '' : ' loading="lazy"'}></a></figure>`;
 
 const stage = (p) => (p.hero
-  ? `<div class="stage"><div class="tilt">${frame(p.name, p.hero.src, p.hero.alt, p.hero.size, { eager: true })}<p class="caption">${esc(p.hero.note)}</p></div></div>`
+  ? `<div class="stage"><div class="tilt">${frame(p.name, p.hero.src, p.hero.alt, p.hero.size, { eager: true, film: p.hero.live })}<p class="caption">${esc(p.hero.note)}</p></div></div>`
   : p.flow ? `<section>${heading('How it runs')}${pairs(p.flow)}</section>` : '');
 
 /** Picture and benefit, side by side, the sides taking turns. */
 const rows = (p) => (p.show ?? []).map((s) => `<section class="feature${s.phone ? ' narrow' : ''}">
 <div><span class="eyebrow ds-cap-label">${esc(s.eyebrow)}</span><h2 class="ds-h1-section split">${esc(s.title)}</h2><p>${esc(s.text)}</p><ul>${s.points.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>
-${frame(p.name, s.img, s.alt, s.size, { phone: s.phone })}
+${frame(p.name, s.img, s.alt, s.size, { phone: s.phone, film: s.live })}
 </section>`).join('\n');
 
 export function product(p) {
