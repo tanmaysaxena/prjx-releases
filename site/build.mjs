@@ -24,10 +24,39 @@ export function downloads(p) {
   return `<p class="get">Download installation package for</p><div class="row platforms">${PLATFORMS.map(([key, name]) => {
     const d = p.downloads[key];
     return d
-      ? `<span class="pick"><a class="btn primary" href="${esc(d.url)}">${logo(key)}${name}</a><small>${esc(d.note)}</small></span>`
+      ? `<span class="pick"><a class="btn primary" href="${esc(d.url)}" data-install="${key}">${logo(key)}${name}</a><small>${esc(d.note)}</small></span>`
       : `<span class="pick soon" data-tip="Coming soon"><button class="btn" type="button" aria-disabled="true" aria-describedby="soon-${p.slug}-${key}">${logo(key)}${name}</button><span class="sr" id="soon-${p.slug}-${key}">Coming soon</span></span>`;
-  }).join('')}</div>${p.more ? `<p class="more">${p.more.map((m) => `<a href="${esc(m.url)}">${esc(m.label)}</a>`).join(' · ')}</p>` : ''}`;
+  }).join('')}</div><p class="allow"><a href="#install">Your computer will warn you the first time. See how to allow it.</a></p>${p.more ? `<p class="more">${p.more.map((m) => `<a href="${esc(m.url)}">${esc(m.label)}</a>`).join(' · ')}</p>` : ''}`;
 }
+
+// The installers are not signed, so every system stops them once. These are the system's own ways to allow one.
+const INSTALL = {
+  windows: (app) => [
+    ['Keep the file', 'If your browser says it is not commonly downloaded, open its menu and choose Keep.'],
+    ['Run it', 'Open the installer. On “Windows protected your PC”, choose <b>More info</b>.'],
+    ['Allow it', `Choose <b>Run anyway</b>. ${app} installs, and you can start it from the Start menu.`],
+  ],
+  mac: (app) => [
+    ['Move it in', `Open the .dmg file and drag ${app} to <b>Applications</b>.`],
+    ['Try it once', `Open ${app}. macOS blocks it: choose <b>Done</b>.`],
+    ['Allow it', `In <b>System Settings → Privacy &amp; Security</b>, scroll down and choose <b>Open Anyway</b>. If it says “damaged”, run <code>xattr -dr com.apple.quarantine /Applications/${app}.app</code> in Terminal.`],
+  ],
+  linux: (app) => [
+    ['Allow it to run', 'Right-click the AppImage, open Properties and allow it to run as a program. Or use <code>chmod +x</code>.'],
+    ['Add one library', 'Ubuntu 22.04 and later need <code>libfuse2</code> (<code>libfuse2t64</code> on 24.04).'],
+    ['Open it', `Double-click to start ${app}. If it will not start, use the Debian package instead.`],
+  ],
+};
+const SMART_APP_CONTROL = 'Some Windows 11 PCs have Smart App Control on. It blocks unsigned apps with no “Run anyway” button, and can only be turned off for the whole PC.';
+
+const steps = (p, key) => `<ol class="steps">${INSTALL[key](esc(p.name)).map(([t, d]) => `<li><strong>${t}</strong><span>${d}</span></li>`).join('')}</ol>${key === 'windows' ? `<p class="fine">${SMART_APP_CONTROL}</p>` : ''}`;
+const platforms = (p) => PLATFORMS.filter(([key]) => p.downloads[key]);
+const WHY = 'The installer is not signed yet, so your computer does not know who made it and stops it once. Allow it only if you downloaded it from this page.';
+
+/** The steps on the page, and for each platform the same steps in a window that opens with the download. */
+const installGuide = (p) => `<section id="install">${heading('Install in three steps')}<p class="why">${WHY}</p><ul class="cards">${platforms(p).map(([key, name]) =>
+  card(`<span class="icon" aria-hidden="true">${logo(key)}</span><h3 class="ds-h2-card">${name}</h3>${steps(p, key)}`)).join('')}</ul></section>
+${platforms(p).map(([key, name]) => `<dialog class="guide" id="guide-${key}" aria-labelledby="guide-${key}-title"><span class="icon" aria-hidden="true">${logo(key)}</span><h2 class="ds-h2-card" id="guide-${key}-title">Your download has started. Allow it on ${name}:</h2>${steps(p, key)}<p class="fine">${WHY}</p><form method="dialog"><button class="btn primary">Got it</button></form></dialog>`).join('')}`;
 
 const page = (title, description, root, body) => `<!doctype html>
 <html lang="en">
@@ -109,6 +138,7 @@ ${rows(p)}
 <section>${heading('What you can do')}${pairs(p.features)}</section>
 <section>${heading('Made for')}${pairs(p.uses)}</section>
 <section class="story">${heading('How it is built')}<p class="line lit">${esc(p.story)}</p></section>
+${p.kind === 'app' && !soon ? installGuide(p) : ''}
 <section class="story">${heading('Good to know')}<ul class="notes">${p.goodToKnow.map((n) => `<li>${esc(n)}</li>`).join('')}</ul></section>
 <section class="cta card card-fx">${icon(soon ? 'schedule' : 'download')}<h2 class="ds-h1-section split">${soon ? 'Want it when it lands?' : 'Ready to try it?'}</h2>${soon ? `<div class="row"><a class="btn primary" href="${issue('interest', `Tell me when ${p.name} is ready`)}">Register interest</a></div>` : get}</section>`);
 }

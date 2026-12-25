@@ -22,6 +22,11 @@ for (const p of PRODUCTS.filter((x) => x.kind === 'app')) {
   const times = p.status === 'Coming soon' ? 1 : 2;
   assert.equal(html.split('aria-disabled="true"').length - 1, off * times, `${p.slug}: wrong number of switched-off buttons`);
 }
+// Every platform with a download says how to get past its system's warning.
+for (const p of PRODUCTS.filter((x) => x.kind === 'app' && x.status !== 'Coming soon')) {
+  const html = readFileSync(`dist/${p.slug}/index.html`, 'utf8');
+  for (const key of Object.keys(p.downloads)) assert.ok(html.includes(`id="guide-${key}"`), `${p.slug}: no install steps for ${key}`);
+}
 if (process.argv.includes('--online')) {
   for (const p of PRODUCTS) {
     for (const d of [...Object.values(p.downloads ?? {}), ...(p.more ?? [])]) {

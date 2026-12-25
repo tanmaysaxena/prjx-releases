@@ -53,6 +53,11 @@ if (window.gsap && window.ScrollTrigger && window.SplitText) {
   addEventListener('load', () => ScrollTrigger.refresh());
 }
 
+// A download also opens the steps for allowing that system's installer. The download itself carries on.
+for (const link of document.querySelectorAll('[data-install]')) {
+  link.addEventListener('click', () => document.getElementById(`guide-${link.dataset.install}`)?.showModal());
+}
+
 // Camo's card hover (its classes are CSS only): a light under the pointer, a slight tilt towards it, one sweep.
 for (const card of document.querySelectorAll('.card-fx')) {
   const band = card.querySelector('.light-sweep');

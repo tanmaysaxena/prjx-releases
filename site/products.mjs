@@ -58,7 +58,7 @@ export const PRODUCTS = [
     goodToKnow: [
       'Only the Windows build has been run by a person. The macOS and Linux installers are built automatically and are untried.',
       'On Linux, the AppImage needs libfuse2, and video downloads need your system’s ffmpeg.',
-      'The installers are not signed. Windows: choose “More info”, then “Run anyway”. macOS: right-click the app and choose Open.',
+      'The installers are not signed. See “Install in three steps” for how to allow them.',
       'Connecting a browser takes one step: turn on Developer mode, then “Load unpacked”.',
       'The first video fetches about 150 MB of free tools. Protected (DRM) video is never downloaded.',
       'The VPN switch routes Haul only. It is not a full VPN.',
