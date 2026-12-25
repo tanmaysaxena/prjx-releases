@@ -108,7 +108,7 @@ const cards = (kind, root) => `<ul class="cards">${PRODUCTS.filter((p) => p.kind
 const pairs = (list, extra = '') => `<ul class="cards${extra}">${list.map(([t, d, i]) => card(`${icon(i)}<h3 class="ds-h2-card">${esc(t)}</h3><p>${esc(d)}</p>`)).join('')}</ul>`;
 
 export function home() {
-  return page(`${SITE.name}: ${SITE.tagline}`, SITE.intro, './', `<section class="hero center"><h1 class="ds-display-hero split">${esc(SITE.tagline)}</h1><p class="line">${esc(SITE.intro)}</p></section>
+  return page(`${SITE.name}: ${SITE.tagline}`, SITE.intro, './', `<section class="hero center"><h1 class="ds-display-hero split">${esc(SITE.tagline)}</h1><p class="intro">${esc(SITE.intro)}</p></section>
 <section id="apps">${heading('Apps')}${cards('app', './')}</section>
 <section id="tools">${heading('Developer tools')}${cards('tool', './')}</section>`);
 }
@@ -168,6 +168,7 @@ export function build() {
   // Camo asks for /textures/...; the site lives under a folder, so point at the copy beside the stylesheet.
   writeFileSync(`${OUT}/styles.css`, readFileSync(`${OUT}/styles.css`, 'utf8').replaceAll('url(/textures/', 'url(textures/'));
   cpSync('site/motion.js', `${OUT}/motion.js`);
+  cpSync('site/fonts', `${OUT}/fonts`, { recursive: true });
   for (const file of ['gsap', 'ScrollTrigger', 'SplitText']) {
     cpSync(createRequire(import.meta.url).resolve(`gsap/dist/${file}.min.js`), `${OUT}/js/${file}.min.js`);
   }

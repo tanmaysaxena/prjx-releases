@@ -3,7 +3,7 @@
 
 export const SITE = {
   announcement: 'Application free to download and try till Jan 14',
-  name: 'PRJX Releases',
+  name: 'PrjX x Releases',
   repo: 'tanmaysaxena/prjx-releases',
   tagline: 'Software you can keep on your own computer.',
   intro: 'Desktop apps and developer tools by PRJX. Free for personal use, no account needed.',
