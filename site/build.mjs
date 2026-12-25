@@ -135,8 +135,8 @@ ${soon ? `<p class="more"><a href="${issue('interest', `Tell me when ${p.name} i
 ${stage(p)}
 ${p.highlights ? `<section class="highlights">${heading(p.highlights.title)}${pairs(p.highlights.items)}</section>` : ''}
 ${rows(p)}
-<section>${heading('What you can do')}${pairs(p.features)}</section>
-<section>${heading('Made for')}${pairs(p.uses)}</section>
+<section>${heading('What you can do')}${pairs(p.features, ' reveal')}</section>
+<section>${heading('Made for')}${pairs(p.uses, ' reveal')}</section>
 <section class="story">${heading('How it is built')}<p class="line lit">${esc(p.story)}</p></section>
 ${p.kind === 'app' && !soon ? installGuide(p) : ''}
 <section class="story">${heading('Good to know')}<ul class="notes">${p.goodToKnow.map((n) => `<li>${esc(n)}</li>`).join('')}</ul></section>

@@ -22,8 +22,8 @@ if (window.gsap && window.ScrollTrigger && window.SplitText) {
     const tilt = document.querySelector('.tilt');
     if (tilt) {
       // It starts lifted by part of its own height, so the flat picture shows on the first screen.
-      gsap.fromTo(tilt, { y: () => -tilt.offsetHeight * 0.36 }, { y: 0, ease: 'none', scrollTrigger: { trigger: '.stage', start: 0, end: 'center center', scrub: 0.3, invalidateOnRefresh: true } });
-      gsap.fromTo(tilt, { rotateX: 72, z: -200, scale: 0.9, opacity: 0.75, filter: 'blur(3px)' }, {
+      gsap.fromTo(tilt, { y: () => -tilt.offsetHeight * 0.12 }, { y: 0, ease: 'none', scrollTrigger: { trigger: '.stage', start: 0, end: 'center center', scrub: 0.3, invalidateOnRefresh: true } });
+      gsap.fromTo(tilt, { rotateX: 40, z: -110, scale: 0.945, opacity: 0.86, filter: 'blur(1.6px)' }, {
         rotateX: 0, z: 0, scale: 1, opacity: 1, filter: 'blur(0px)', ease: 'power1.inOut',
         scrollTrigger: { trigger: '.stage', start: () => (tilt.offsetHeight < innerHeight ? 'center center' : 'top top+=16'), end: '+=90%', scrub: 0.6, pin: true, anticipatePin: 1, invalidateOnRefresh: true },
       });
@@ -42,6 +42,11 @@ if (window.gsap && window.ScrollTrigger && window.SplitText) {
     for (const p of document.querySelectorAll('.lit')) {
       const { words } = new SplitText(p, { type: 'words' });
       gsap.fromTo(words, { opacity: 0.18 }, { opacity: 1, stagger: 0.1, ease: 'none', scrollTrigger: { trigger: p, start: 'top 85%', end: 'bottom 55%', scrub: true } });
+    }
+    // The same light-as-you-read for the words on the "What you can do" and "Made for" cards.
+    for (const item of document.querySelectorAll('.reveal > li')) {
+      const { words } = new SplitText(item.querySelectorAll('h3, p'), { type: 'words' });
+      gsap.fromTo(words, { opacity: 0.18 }, { opacity: 1, stagger: 0.1, ease: 'none', scrollTrigger: { trigger: item, start: 'top 85%', end: 'top 45%', scrub: true } });
     }
     for (const row of document.querySelectorAll('.feature')) {
       const [words, picture] = [row.querySelector(':scope > div'), row.querySelector('.window')];
