@@ -15,7 +15,7 @@ Installers and product pages for PRJX apps. **[Open the site](https://tanmaysaxe
 - The apps are free for personal use; businesses need a [licence](LICENSE). The developer tools have their own licences.
 - Installers are not signed, so your system warns you first.
 - Only the Windows build of Haul has been run by a person.
-- VLX 0.2.0 does not play HEVC pictures, or AC-3, E-AC-3 and DTS sound: they are switched off.
+- VLX does not play HEVC pictures, or AC-3, E-AC-3 and DTS sound: they are switched off.
 - This repository holds the website and the installers, not the apps' source code.
 
 [Adding a product or a new version](docs/maintaining.md)

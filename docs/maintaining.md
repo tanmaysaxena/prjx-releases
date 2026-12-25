@@ -19,7 +19,7 @@ throwaway copy of its last commit, with the engine of the `vlx-engine-1` release
 
 - **`--soft`**: downloaded quietly, installed when VLX is next closed. **`--hard`**: for a fault that matters. VLX asks for a restart, again
   and again, but never during a film. It holds for every older version, also if softer ones follow. One of the two has to be said.
-- `--notes` is what VLX shows. The release gets the entry of VLX's `CHANGELOG.md`.
+- `--notes` is what VLX shows. The release gets the entry of VLX's `CHANGELOG.md`, or the text of `--release-notes <file>`.
 - **The key** is at `%USERPROFILE%\.vlx-signing\update.key` on the owner's PC, and nowhere here. Never replace it: installed copies
   accept only that one. Keep a backup offline.
 

@@ -5,6 +5,7 @@
 // --dry-run: does it all but the release, the commit and the push, and leaves this repository as it was. What would be published lies in
 //   `out` of the work folder. Do this first, and try the edition by hand as docs/maintaining.md says.
 // --installer <file>, only with --dry-run: takes this file, and neither builds nor tests.
+// --release-notes <file>: the text of the release, in place of the entry in VLX's CHANGELOG.md and the lines around it.
 // --licences-checked: goes on although parts of VLX have changed since the last edition. docs/maintaining.md says what to settle before.
 // --key <file>: the private key, in place of %USERPROFILE%\.vlx-signing\update.key. Only its path is used, and it is never shown.
 // Needs `gh` signed in, pnpm, Rust, Python 3.13, 7-Zip, and 20 GB on the drive of VLX.
@@ -20,7 +21,7 @@ const { values: options, positionals } = parseArgs({
   allowPositionals: true,
   options: {
     soft: { type: 'boolean' }, hard: { type: 'boolean' }, notes: { type: 'string' }, 'dry-run': { type: 'boolean' },
-    installer: { type: 'string' }, 'licences-checked': { type: 'boolean' }, key: { type: 'string' },
+    installer: { type: 'string' }, 'licences-checked': { type: 'boolean' }, 'release-notes': { type: 'string' }, key: { type: 'string' },
   },
 });
 const [vlxPath, version] = positionals;
@@ -31,6 +32,7 @@ const stop = (why) => {
 if (positionals.length !== 2 || !options.notes) stop('usage: node scripts/publish-vlx.mjs <VLX> <version> --soft|--hard --notes "…" [--dry-run]');
 if (!options.soft === !options.hard) stop('Say --soft or --hard. Hard is for a fault that matters: VLX then asks for a restart.');
 const dry = !!options['dry-run'];
+if (options['release-notes'] && !existsSync(options['release-notes'])) stop(`There is no file ${options['release-notes']}.`);
 if (options.installer && !dry) stop('--installer is for --dry-run only: what is released is built and tested here.');
 
 const REPO = 'tanmaysaxena/prjx-releases';
@@ -156,7 +158,7 @@ const sha256 = hashOf(installer);
 if (!options.installer) run('node', [path.join(site, 'scripts', 'notices.mjs'), app, path.join(out, 'THIRD_PARTY_NOTICES.txt')], site);
 writeFileSync(path.join(out, 'SHA256SUMS.txt'), `${sha256}  ${installerName(version)}\n`);
 const notes = path.join(work, 'notes.md');
-writeFileSync(notes, `VLX ${version}, for Windows 10/11 (64-bit). VLX is a working name.
+writeFileSync(notes, options['release-notes'] ? readFileSync(options['release-notes'], 'utf8') : `VLX ${version}, for Windows 10/11 (64-bit). VLX is a working name.
 
 ${options.hard ? `**${options.notes.trim()} Please update.**\n\n` : ''}${changes.slice(changes.indexOf('\n') + 1).trim()}
 
