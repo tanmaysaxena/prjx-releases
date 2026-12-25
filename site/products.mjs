@@ -10,7 +10,7 @@ export const SITE = {
 
 /** A file in this repo's own releases. */
 const asset = (tag, file) => `https://github.com/${SITE.repo}/releases/download/${tag}/${file}`;
-const HAUL = 'haul-v0.23.1';
+const HAUL = 'haul-v0.26.0';
 const STORY = 'story-maker-v0.10.0';
 const VLX = 'vlx-v0.1.0';
 
@@ -19,7 +19,7 @@ export const PRODUCTS = [
     slug: 'haul',
     name: 'Haul',
     kind: 'app',
-    version: '0.23.1',
+    version: '0.26.0',
     status: 'Early release',
     line: 'Downloads that finish, where you want them.',
     pitch: 'A download manager for people who pull big files and are tired of starting again.',
@@ -35,6 +35,8 @@ export const PRODUCTS = [
       ['Grab the video you’re watching', 'Press Haul on the player and pick a file, with its size shown.'],
       ['Torrents beside them', 'Separate folders for not started, in progress and completed. Hover a card to see stills.'],
       ['Watch while it downloads', 'Play inside Haul, or open the title in your own player.'],
+      ['Put it on the TV', 'Cast to Apple TV, Chromecast or DLNA from the player. Windows, with VLX installed.'],
+      ['Follow what you like', 'A marketplace of news, games and documentary feeds, added with one press.'],
       ['Another country, one switch', 'Route Haul’s downloads through a built-in route or your provider’s proxy.'],
       ['Set it and forget it', 'Folder rules, queue timetables and a tray icon that keeps working.'],
     ],
@@ -51,14 +53,15 @@ export const PRODUCTS = [
       'Connecting a browser takes one step: turn on Developer mode, then “Load unpacked”.',
       'The first video fetches about 150 MB of free tools. Protected (DRM) video is never downloaded.',
       'The VPN switch routes Haul only. It is not a full VPN.',
+      'Casting is new and has not yet been tried on a real TV.',
       'Download only what you have the right to.',
     ],
     downloads: {
-      windows: { url: asset(HAUL, 'Haul-0.23.1-win-x64.exe'), note: 'Windows 10 or 11, 64-bit' },
-      mac: { url: asset(HAUL, 'Haul-0.23.1-mac-arm64.dmg'), note: 'Apple silicon' },
-      linux: { url: asset(HAUL, 'Haul-0.23.1-linux-x86_64.AppImage'), note: 'AppImage, 64-bit' },
+      windows: { url: asset(HAUL, 'Haul-0.26.0-win-x64.exe'), note: 'Windows 10 or 11, 64-bit' },
+      mac: { url: asset(HAUL, 'Haul-0.26.0-mac-arm64.dmg'), note: 'Apple silicon' },
+      linux: { url: asset(HAUL, 'Haul-0.26.0-linux-x86_64.AppImage'), note: 'AppImage, 64-bit' },
     },
-    more: [{ label: 'Debian package (.deb)', url: asset(HAUL, 'Haul-0.23.1-linux-amd64.deb') }, { label: 'Third-party notices', url: asset(HAUL, 'THIRD_PARTY_NOTICES.txt') }],
+    more: [{ label: 'Debian package (.deb)', url: asset(HAUL, 'Haul-0.26.0-linux-amd64.deb') }, { label: 'Third-party notices', url: asset(HAUL, 'THIRD_PARTY_NOTICES.txt') }],
   },
   {
     slug: 'vlx',
