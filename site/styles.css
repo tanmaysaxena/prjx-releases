@@ -116,6 +116,20 @@ html { scroll-padding-top: var(--strip); }
   }
   /* On a phone the hero picture runs off both sides, so it reads bigger. */
   @media (max-width: 800px) { main { overflow-x: clip; } .stage .tilt { width: 120vw; margin-inline: calc(50% - 60vw); } }
+  /* Phones keep two cards to a row, so the cards are tightened to fit. */
+  @media (max-width: 800px) {
+    .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .cards > li { max-width: none; }
+    .cards > li:only-child { grid-column: 1 / -1; }
+    .card { padding: 14px; overflow-wrap: anywhere; }
+    .cards h3 { font-size: var(--text-body-md); line-height: var(--text-body-md--line-height); }
+    .cards p, .cards .steps { font-size: var(--text-body-sm); line-height: var(--text-body-sm--line-height); }
+    .cards .tag { padding: 2px 8px; font-size: var(--text-cap-micro); }
+    .cards .icon { width: 36px; height: 36px; margin-bottom: 10px; }
+    .cards .icon svg { width: 20px; height: 20px; }
+    .cards .steps li { padding: 0 0 12px; }
+    .cards .steps li::before { position: static; width: 22px; height: 22px; margin-bottom: 4px; }
+  }
   @media (max-width: 480px) { .row.platforms { gap: 8px; } .platforms .btn { padding: 10px 6px; gap: 6px; } }
   @media (prefers-reduced-motion: reduce) { .btn { transition: none; } a.btn:hover { transform: none; } }
 }
