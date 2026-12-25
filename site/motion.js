@@ -18,14 +18,13 @@ if (window.gsap && window.ScrollTrigger && window.SplitText) {
       gsap.from('.hero > :not(h1)', { y: 24, opacity: 0, stagger: 0.09, duration: 0.6, delay: 0.25, ease: 'power3.out' });
     }
 
-    // The hero picture lies flat and far off, then stands up into focus while the page holds still.
+    // The hero picture starts leaning back and a little small, and stands up to full size from the first scroll. It is
+    // upright by the time it reaches the middle of the screen, before the next section comes in.
     const tilt = document.querySelector('.tilt');
     if (tilt) {
-      // It starts lifted by part of its own height, so the flat picture shows on the first screen.
-      gsap.fromTo(tilt, { y: () => -tilt.offsetHeight * 0.12 }, { y: 0, ease: 'none', scrollTrigger: { trigger: '.stage', start: 0, end: 'center center', scrub: 0.3, invalidateOnRefresh: true } });
-      gsap.fromTo(tilt, { rotateX: 40, z: -110, scale: 0.945, opacity: 0.86, filter: 'blur(1.6px)' }, {
-        rotateX: 0, z: 0, scale: 1, opacity: 1, filter: 'blur(0px)', ease: 'power1.inOut',
-        scrollTrigger: { trigger: '.stage', start: () => (tilt.offsetHeight < innerHeight ? 'center center' : 'top top+=52'), end: '+=90%', scrub: 0.6, pin: true, anticipatePin: 1, invalidateOnRefresh: true },
+      gsap.fromTo(tilt, { rotateX: 28, z: -77, scale: 0.9, opacity: 0.9, filter: 'blur(1px)' }, {
+        rotateX: 0, z: 0, scale: 1, opacity: 1, filter: 'blur(0px)', ease: 'none',
+        scrollTrigger: { trigger: '.stage', start: 0, end: 'center center', scrub: 0.3, invalidateOnRefresh: true },
       });
     }
 
