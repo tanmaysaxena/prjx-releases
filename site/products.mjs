@@ -2,6 +2,7 @@
 // Claims come from each product's own README. Only promise what it does today.
 
 export const SITE = {
+  announcement: 'Application free to download and try till Jan 14',
   name: 'PRJX Releases',
   repo: 'tanmaysaxena/prjx-releases',
   tagline: 'Software you can keep on your own computer.',

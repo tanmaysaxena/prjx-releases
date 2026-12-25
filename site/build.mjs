@@ -70,6 +70,7 @@ const page = (title, description, root, body) => `<!doctype html>
 <link rel="stylesheet" href="${root}styles.css">
 </head>
 <body>
+<p class="strip">${esc(SITE.announcement)}</p>
 <div class="progress" aria-hidden="true"></div>
 <header><a class="brand" href="${root}">${esc(SITE.name)}</a><nav><a href="${root}#apps">Apps</a><a href="${root}#tools">Developer tools</a></nav></header>
 <main>

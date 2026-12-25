@@ -3,7 +3,9 @@
 @import "@prjx/camo-tokens/camo-base.css";
 
 /* Camo's type scale is made for apps; a landing page turns the two display sizes up, the Camo way: by token. */
+html { scroll-padding-top: var(--strip); }
 :root {
+  --strip: 36px;
   --text-display-hero: clamp(2.75rem, 8vw, 5rem);
   --text-display-hero--line-height: 1.05;
   --text-h1-section: clamp(1.75rem, 4vw, 2.75rem);
@@ -11,7 +13,7 @@
 }
 
 @layer base {
-  body { margin: 0; overflow-x: hidden; background: var(--color-surface-base); color: var(--color-content-primary); font-family: var(--font-body); font-size: var(--text-body-md); line-height: var(--text-body-md--line-height); color-scheme: dark; }
+  body { padding-top: var(--strip); margin: 0; overflow-x: hidden; background: var(--color-surface-base); color: var(--color-content-primary); font-family: var(--font-body); font-size: var(--text-body-md); line-height: var(--text-body-md--line-height); color-scheme: dark; }
   :focus-visible { outline: var(--ring-width) solid var(--color-focus-ring); outline-offset: var(--ring-offset); }
   h1, h2, h3 { margin: 0 0 12px; }
   p { margin: 0 0 12px; color: var(--color-content-secondary); }
@@ -29,7 +31,8 @@
   header nav { display: flex; gap: 20px; color: var(--color-content-secondary); }
   .brand { font-weight: 700; }
   section { margin: 0 0 112px; }
-  .progress { position: fixed; z-index: 10; top: 0; left: 0; width: 100%; height: 3px; transform: scaleX(0); transform-origin: left; background: var(--color-action-primary); }
+  .strip { position: fixed; z-index: 20; top: 0; left: 0; display: flex; align-items: center; justify-content: center; width: 100%; height: var(--strip); margin: 0; padding: 0 12px; text-align: center; font-size: var(--text-body-sm); font-weight: 600; color: var(--color-action-primary); background: color-mix(in srgb, var(--color-action-primary) 12%, var(--color-surface-base)); }
+  .progress { position: fixed; z-index: 20; top: var(--strip); left: 0; width: 100%; height: 3px; transform: scaleX(0); transform-origin: left; background: var(--color-action-primary); }
 
   .hero { padding-top: 40px; max-width: 760px; }
   .hero.center { margin: 0 auto 40px; text-align: center; }

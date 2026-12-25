@@ -25,7 +25,7 @@ if (window.gsap && window.ScrollTrigger && window.SplitText) {
       gsap.fromTo(tilt, { y: () => -tilt.offsetHeight * 0.12 }, { y: 0, ease: 'none', scrollTrigger: { trigger: '.stage', start: 0, end: 'center center', scrub: 0.3, invalidateOnRefresh: true } });
       gsap.fromTo(tilt, { rotateX: 40, z: -110, scale: 0.945, opacity: 0.86, filter: 'blur(1.6px)' }, {
         rotateX: 0, z: 0, scale: 1, opacity: 1, filter: 'blur(0px)', ease: 'power1.inOut',
-        scrollTrigger: { trigger: '.stage', start: () => (tilt.offsetHeight < innerHeight ? 'center center' : 'top top+=16'), end: '+=90%', scrub: 0.6, pin: true, anticipatePin: 1, invalidateOnRefresh: true },
+        scrollTrigger: { trigger: '.stage', start: () => (tilt.offsetHeight < innerHeight ? 'center center' : 'top top+=52'), end: '+=90%', scrub: 0.6, pin: true, anticipatePin: 1, invalidateOnRefresh: true },
       });
     }
 
