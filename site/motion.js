@@ -1,0 +1,98 @@
+// The same movement on every release page. Words and pictures are in the page already: this only brings them in, and
+// does nothing where the reader has asked for less motion or a script did not load.
+const root = getComputedStyle(document.documentElement);
+const seconds = (token, or) => {
+  const v = root.getPropertyValue(token).trim();
+  return parseFloat(v) * (v.endsWith('ms') ? 0.001 : 1) || or;
+};
+
+if (window.gsap && window.ScrollTrigger && window.SplitText) {
+  gsap.registerPlugin(ScrollTrigger, SplitText);
+  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+    gsap.to('.progress', { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: 0.3 } });
+
+    const title = document.querySelector('h1.split');
+    if (title) {
+      const { chars } = new SplitText(title, { type: 'words,chars' });
+      gsap.from(chars, { yPercent: 70, rotateX: -80, opacity: 0, stagger: 0.04, duration: 0.8, ease: 'back.out(1.6)' });
+      gsap.from('.hero > :not(h1)', { y: 24, opacity: 0, stagger: 0.09, duration: 0.6, delay: 0.25, ease: 'power3.out' });
+    }
+
+    // The hero picture lies flat and far off, then stands up into focus while the page holds still.
+    const tilt = document.querySelector('.tilt');
+    if (tilt) {
+      // It starts lifted by part of its own height, so the flat picture shows on the first screen.
+      gsap.fromTo(tilt, { y: () => -tilt.offsetHeight * 0.36 }, { y: 0, ease: 'none', scrollTrigger: { trigger: '.stage', start: 0, end: 'center center', scrub: 0.3, invalidateOnRefresh: true } });
+      gsap.fromTo(tilt, { rotateX: 72, z: -200, scale: 0.9, opacity: 0.75, filter: 'blur(3px)' }, {
+        rotateX: 0, z: 0, scale: 1, opacity: 1, filter: 'blur(0px)', ease: 'power1.inOut',
+        scrollTrigger: { trigger: '.stage', start: () => (tilt.offsetHeight < innerHeight ? 'center center' : 'top top+=16'), end: '+=90%', scrub: 0.6, pin: true, anticipatePin: 1, invalidateOnRefresh: true },
+      });
+    }
+
+    // Headings arrive word by word.
+    for (const h of document.querySelectorAll('h2.split')) {
+      const { words } = new SplitText(h, { type: 'words', mask: 'words' });
+      gsap.from(words, { yPercent: 110, stagger: 0.06, duration: 0.7, ease: 'power4.out', scrollTrigger: { trigger: h, start: 'top 88%' } });
+    }
+    // Cards rise one after another.
+    for (const list of document.querySelectorAll('.cards')) {
+      gsap.from(list.children, { y: 70, opacity: 0, rotateX: -18, transformPerspective: 900, stagger: 0.09, duration: 0.7, ease: 'power3.out', scrollTrigger: { trigger: list, start: 'top 85%' } });
+    }
+    // A long line lights up as it is read, which asks for the next one.
+    for (const p of document.querySelectorAll('.lit')) {
+      const { words } = new SplitText(p, { type: 'words' });
+      gsap.fromTo(words, { opacity: 0.18 }, { opacity: 1, stagger: 0.1, ease: 'none', scrollTrigger: { trigger: p, start: 'top 85%', end: 'bottom 55%', scrub: true } });
+    }
+    for (const row of document.querySelectorAll('.feature')) {
+      const [words, picture] = [row.querySelector(':scope > div'), row.querySelector('.window')];
+      gsap.from(words.children, { y: 36, opacity: 0, stagger: 0.1, duration: 0.6, scrollTrigger: { trigger: row, start: 'top 75%' } });
+      gsap.from(picture, { z: -220, rotateY: 18, opacity: 0, transformPerspective: 1100, scrollTrigger: { trigger: row, start: 'top 90%', end: 'top 40%', scrub: 0.5 } });
+    }
+  });
+  // Pictures and fonts that arrive late move everything below them.
+  addEventListener('load', () => ScrollTrigger.refresh());
+}
+
+// Camo's card hover (its classes are CSS only): a light under the pointer, a slight tilt towards it, one sweep.
+for (const card of document.querySelectorAll('.card-fx')) {
+  const band = card.querySelector('.light-sweep');
+  const s = { rx: 0, ry: 0, glow: 0, toX: 0, toY: 0, over: false, frame: 0, sweep: null };
+  const step = () => {
+    const goal = s.over ? [s.toX, s.toY, 1] : [0, 0, 0];
+    s.rx += (goal[0] - s.rx) * 0.2;
+    s.ry += (goal[1] - s.ry) * 0.2;
+    s.glow += (goal[2] - s.glow) * 0.2;
+    card.style.setProperty('--fx-rx', `${s.rx}deg`);
+    card.style.setProperty('--fx-ry', `${s.ry}deg`);
+    card.style.setProperty('--fx-glow', s.glow);
+    if (Math.abs(goal[0] - s.rx) + Math.abs(goal[1] - s.ry) + Math.abs(goal[2] - s.glow) > 0.01) s.frame = requestAnimationFrame(step);
+    else {
+      s.frame = 0;
+      if (!s.over) card.removeAttribute('data-fx-settling');
+    }
+  };
+  const run = () => { s.frame ||= requestAnimationFrame(step); };
+  card.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') return;
+    const box = card.getBoundingClientRect();
+    const x = Math.min(1, Math.max(0, (e.clientX - box.left) / box.width));
+    const y = Math.min(1, Math.max(0, (e.clientY - box.top) / box.height));
+    Object.assign(s, { over: true, toX: (0.5 - y) * 6, toY: (x - 0.5) * 6 });
+    card.style.setProperty('--fx-x', `${x * 100}%`);
+    card.style.setProperty('--fx-y', `${y * 100}%`);
+    card.setAttribute('data-fx-live', '');
+    card.removeAttribute('data-fx-settling');
+    run();
+    if (!s.sweep && band && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      s.sweep = band.animate([{ transform: 'translateX(-100%)' }, { transform: 'translateX(200%)' }], { duration: seconds('--motion-duration-light-sweep-pass', 0.7) * 1000, easing: 'ease-in-out' });
+    }
+  });
+  card.addEventListener('pointerleave', () => {
+    s.over = false;
+    s.sweep?.cancel();
+    s.sweep = null;
+    card.removeAttribute('data-fx-live');
+    card.setAttribute('data-fx-settling', '');
+    run();
+  });
+}

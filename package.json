@@ -8,6 +8,10 @@
     "check": "node scripts/check.mjs"
   },
   "devDependencies": {
-    "@prjx/camo-tokens": "https://codeload.github.com/tanmaysaxena/prj-camo/tar.gz/refs/tags/v1.3.0"
+    "@material-design-icons/svg": "^0.14.15",
+    "@prjx/camo-tokens": "https://codeload.github.com/tanmaysaxena/prj-camo/tar.gz/refs/tags/v1.3.0",
+    "@tailwindcss/cli": "^4.3.5",
+    "gsap": "^3.15.1",
+    "tailwindcss": "^4.3.5"
   }
 }

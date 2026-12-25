@@ -1,4 +1,5 @@
 // Makes the whole site into dist/ from products.mjs and one template. No framework.
+import { execFileSync } from 'node:child_process';
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { PRODUCTS, SITE } from './products.mjs';
@@ -37,10 +38,10 @@ const page = (title, description, root, body) => `<!doctype html>
 <meta name="description" content="${esc(description)}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
-<link rel="stylesheet" href="${root}camo.css">
 <link rel="stylesheet" href="${root}styles.css">
 </head>
 <body>
+<div class="progress" aria-hidden="true"></div>
 <header><a class="brand" href="${root}">${esc(SITE.name)}</a><nav><a href="${root}#apps">Apps</a><a href="${root}#tools">Developer tools</a></nav></header>
 <main>
 ${body}
@@ -48,34 +49,46 @@ ${body}
 <footer>
 <p>Apps are free for personal use. <a href="${root}licence/">Licence</a> · <a href="${issue('business-licence', 'Business licence: ')}">Ask for a business licence</a> · <a href="${issue('bug', 'Problem: ')}">Report a problem</a></p>
 </footer>
+${['gsap', 'ScrollTrigger', 'SplitText'].map((n) => `<script src="${root}js/${n}.min.js" defer></script>`).join('')}<script src="${root}motion.js" type="module"></script>
 </body>
 </html>
 `;
 
-const cards = (kind, root) => `<ul class="cards">${PRODUCTS.filter((p) => p.kind === kind).map((p) => `
-<li><a class="card" href="${root}${p.slug}/">
-<h3>${esc(p.name)}</h3>
-<span class="tag${p.status === 'Coming soon' ? ' off' : ''}">${esc(p.status)}</span><p>${esc(p.line)}</p>
-</a></li>`).join('')}</ul>`;
+/** A Material Design icon (Apache-2.0), drawn into the page. A card without one stops the build. */
+const icon = (name) => {
+  if (!name) throw new Error('A card has no icon.');
+  return `<span class="icon" aria-hidden="true">${readFileSync(createRequire(import.meta.url).resolve(`@material-design-icons/svg/round/${name}.svg`), 'utf8')}</span>`;
+};
 
-const pairs = (list) => `<ul class="grid">${list.map(([t, d]) => `<li><h3>${esc(t)}</h3><p>${esc(d)}</p></li>`).join('')}</ul>`;
+/** Every card on the site: Camo's raised surface, grain, pointer light and light sweep. */
+const card = (inside, href) => {
+  const tag = href ? 'a' : 'div';
+  return `<li><${tag} class="card card-fx light-sweep-host"${href ? ` href="${href}"` : ''}>${inside}<span class="light-sweep" aria-hidden="true"></span></${tag}></li>`;
+};
+
+const heading = (text) => `<h2 class="ds-h1-section heading split">${esc(text)}</h2>`;
+
+const cards = (kind, root) => `<ul class="cards">${PRODUCTS.filter((p) => p.kind === kind).map((p) => card(
+  `${icon(p.icon)}<h3 class="ds-h2-card">${esc(p.name)}</h3><span class="tag ds-cap-label${p.status === 'Coming soon' ? ' off' : ''}">${esc(p.status)}</span><p>${esc(p.line)}</p>`, `${root}${p.slug}/`)).join('')}</ul>`;
+
+const pairs = (list, extra = '') => `<ul class="cards${extra}">${list.map(([t, d, i]) => card(`${icon(i)}<h3 class="ds-h2-card">${esc(t)}</h3><p>${esc(d)}</p>`)).join('')}</ul>`;
 
 export function home() {
-  return page(`${SITE.name}: ${SITE.tagline}`, SITE.intro, './', `<section class="hero"><h1>${esc(SITE.tagline)}</h1><p>${esc(SITE.intro)}</p></section>
-<section id="apps"><h2>Apps</h2>${cards('app', './')}</section>
-<section id="tools"><h2>Developer tools</h2>${cards('tool', './')}</section>`);
+  return page(`${SITE.name}: ${SITE.tagline}`, SITE.intro, './', `<section class="hero center"><h1 class="ds-display-hero split">${esc(SITE.tagline)}</h1><p class="line">${esc(SITE.intro)}</p></section>
+<section id="apps">${heading('Apps')}${cards('app', './')}</section>
+<section id="tools">${heading('Developer tools')}${cards('tool', './')}</section>`);
 }
 
 /** A screenshot in a window frame. It opens full size, which helps on a phone. */
 const frame = (name, src, alt, [w, h], { phone, eager } = {}) => `<figure class="window${phone ? ' phone' : ''}"><figcaption aria-hidden="true"><i></i><i></i><i></i><span>${esc(name)}</span></figcaption><a href="../assets/${esc(src)}"><img src="../assets/${esc(src)}" alt="${esc(alt)}" width="${w}" height="${h}"${eager ? '' : ' loading="lazy"'}></a></figure>`;
 
 const stage = (p) => (p.hero
-  ? `<div class="stage">${frame(p.name, p.hero.src, p.hero.alt, p.hero.size, { eager: true })}<p class="caption">${esc(p.hero.note)}</p></div>`
-  : p.flow ? `<ol class="flow">${p.flow.map(([t, d]) => `<li><h3>${esc(t)}</h3><p>${esc(d)}</p></li>`).join('')}</ol>` : '');
+  ? `<div class="stage"><div class="tilt">${frame(p.name, p.hero.src, p.hero.alt, p.hero.size, { eager: true })}<p class="caption">${esc(p.hero.note)}</p></div></div>`
+  : p.flow ? `<section>${heading('How it runs')}${pairs(p.flow)}</section>` : '');
 
 /** Picture and benefit, side by side, the sides taking turns. */
 const rows = (p) => (p.show ?? []).map((s) => `<section class="feature${s.phone ? ' narrow' : ''}">
-<div><span class="eyebrow">${esc(s.eyebrow)}</span><h2>${esc(s.title)}</h2><p>${esc(s.text)}</p><ul>${s.points.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>
+<div><span class="eyebrow ds-cap-label">${esc(s.eyebrow)}</span><h2 class="ds-h1-section split">${esc(s.title)}</h2><p>${esc(s.text)}</p><ul>${s.points.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>
 ${frame(p.name, s.img, s.alt, s.size, { phone: s.phone })}
 </section>`).join('\n');
 
@@ -85,26 +98,19 @@ export function product(p) {
     ? downloads(p)
     : `<pre><code>${esc(p.install)}</code></pre><div class="row"><a class="btn primary" href="${esc(p.link.url)}">${esc(p.link.label)}</a></div>`;
   return page(`${p.name}: ${p.line}`, p.pitch, '../', `<section class="hero center">
-<h1>${esc(p.name)}</h1>
-<span class="tag${soon ? ' off' : ''}">${esc(p.status)}${p.version ? ` · ${esc(p.version)}` : ''}</span><p class="line">${esc(p.line)}</p><p>${esc(p.pitch)}</p>
+<h1 class="ds-display-hero split">${esc(p.name)}</h1>
+<span class="tag ds-cap-label${soon ? ' off' : ''}">${esc(p.status)}${p.version ? ` · ${esc(p.version)}` : ''}</span><p class="line">${esc(p.line)}</p><p>${esc(p.pitch)}</p>
 ${get}
 ${soon ? `<p class="more"><a href="${issue('interest', `Tell me when ${p.name} is ready`)}">Ask to be told when it is ready</a></p>` : ''}
 </section>
 ${stage(p)}
+${p.highlights ? `<section class="highlights">${heading(p.highlights.title)}${pairs(p.highlights.items)}</section>` : ''}
 ${rows(p)}
-<section><h2>What you can do</h2>${pairs(p.features)}</section>
-<section><h2>Made for</h2>${pairs(p.uses)}</section>
-<section><h2>How it is built</h2><p>${esc(p.story)}</p></section>
-<section><h2>Good to know</h2><ul class="notes">${p.goodToKnow.map((n) => `<li>${esc(n)}</li>`).join('')}</ul></section>
-<section class="cta"><h2>${soon ? 'Want it when it lands?' : 'Ready to try it?'}</h2>${soon ? `<div class="row"><a class="btn primary" href="${issue('interest', `Tell me when ${p.name} is ready`)}">Register interest</a></div>` : get}</section>`);
-}
-
-/** Camo's tokens as plain custom properties: its stylesheet is written for Tailwind, which this site does not use. */
-function tokens() {
-  const css = readFileSync(createRequire(import.meta.url).resolve('@prjx/camo-tokens/camo-base.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-  const blocks = [...css.matchAll(/@theme static \{([^}]*)\}/g)].map((m) => m[1]);
-  if (!blocks.length) throw new Error('Camo tokens not found');
-  return `:root{${blocks.join('')}}`;
+<section>${heading('What you can do')}${pairs(p.features)}</section>
+<section>${heading('Made for')}${pairs(p.uses)}</section>
+<section class="story">${heading('How it is built')}<p class="line lit">${esc(p.story)}</p></section>
+<section class="story">${heading('Good to know')}<ul class="notes">${p.goodToKnow.map((n) => `<li>${esc(n)}</li>`).join('')}</ul></section>
+<section class="cta card card-fx">${icon(soon ? 'schedule' : 'download')}<h2 class="ds-h1-section split">${soon ? 'Want it when it lands?' : 'Ready to try it?'}</h2>${soon ? `<div class="row"><a class="btn primary" href="${issue('interest', `Tell me when ${p.name} is ready`)}">Register interest</a></div>` : get}</section>`);
 }
 
 export function build() {
@@ -112,20 +118,28 @@ export function build() {
   const write = (dir, html) => { mkdirSync(`${OUT}/${dir}`, { recursive: true }); writeFileSync(`${OUT}/${dir}index.html`, html); };
   write('', home());
   for (const p of PRODUCTS) write(`${p.slug}/`, product(p));
-  write('licence/', page(`Licence: ${SITE.name}`, 'The terms for the apps on this site.', '../', `<section><h1>Licence</h1><pre class="wrap">${esc(readFileSync('LICENSE', 'utf8'))}</pre></section>`));
+  write('licence/', page(`Licence: ${SITE.name}`, 'The terms for the apps on this site.', '../', `<section><h1 class="ds-h1-section">Licence</h1><pre class="wrap">${esc(readFileSync('LICENSE', 'utf8'))}</pre></section>`));
   // Asked for by the Chrome Web Store. The same words as docs/privacy-extension.md in Haul's own repository.
-  write('haul/privacy/', page('Privacy: Haul capture', 'What the Haul capture browser extension reads and where it goes.', '../../', `<section><h1>Privacy: Haul capture</h1>
+  write('haul/privacy/', page('Privacy: Haul capture', 'What the Haul capture browser extension reads and where it goes.', '../../', `<section><h1 class="ds-h1-section">Privacy: Haul capture</h1>
 <p>Haul capture hands downloads from your browser to the Haul app on the same computer.</p>
 <h2>What it reads</h2><p>Only to do that: the address of a file or video you download, the page it came from, the page’s title and tags, your browser’s user agent, and the cookies for the file’s site so a signed-in download works. It also notices which video files a page loads, to offer them.</p>
 <h2>Where it goes</h2><p>Only to the Haul app on your computer. The extension sends nothing to us or to anyone else. Haul then fetches the file from the site it came from.</p>
 <h2>What is kept</h2><p>Your settings, in the browser. Haul keeps your list of downloads on your computer.</p>
 <p>No selling, advertising, analytics or remote code.</p>
 <p>Questions: <a href="https://github.com/${SITE.repo}/issues">open an issue</a>. Last updated 25 December 2026.</p></section>`));
-  cpSync('site/styles.css', `${OUT}/styles.css`);
+  // Tailwind builds Camo's stylesheet and the page layout into one file.
+  const tailwind = createRequire(import.meta.url).resolve('@tailwindcss/cli/package.json').replace('package.json', 'dist/index.mjs');
+  execFileSync(process.execPath, [tailwind, '-i', 'site/styles.css', '-o', `${OUT}/styles.css`, '--minify'], { stdio: ['ignore', 'ignore', 'inherit'] });
+  // Camo asks for /textures/...; the site lives under a folder, so point at the copy beside the stylesheet.
+  writeFileSync(`${OUT}/styles.css`, readFileSync(`${OUT}/styles.css`, 'utf8').replaceAll('url(/textures/', 'url(textures/'));
+  cpSync('site/motion.js', `${OUT}/motion.js`);
+  for (const file of ['gsap', 'ScrollTrigger', 'SplitText']) {
+    cpSync(createRequire(import.meta.url).resolve(`gsap/dist/${file}.min.js`), `${OUT}/js/${file}.min.js`);
+  }
+  cpSync(createRequire(import.meta.url).resolve('@prjx/camo-tokens/assets/paper-grain.webp'), `${OUT}/textures/paper-grain.webp`);
   cpSync('site/assets', `${OUT}/assets`, { recursive: true });
   // The list Haul's marketplace reads. An edit pushed here reaches every copy without a new version.
   cpSync('site/haul', `${OUT}/haul`, { recursive: true });
-  writeFileSync(`${OUT}/camo.css`, tokens());
   writeFileSync(`${OUT}/.nojekyll`, '');
 }
 
