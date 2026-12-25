@@ -62,10 +62,20 @@ const json = (file) => JSON.parse(readFileSync(file, 'utf8'));
 for (const [name, folder] of [['VLX', vlx], ['prjx-releases', site]]) {
   if (ask('git', ['status', '--porcelain'], folder)) stop(`${name} has changes that are not committed (${folder}).`);
 }
-if (!dry) {
-  if (ask('git', ['branch', '--show-current']) !== 'main') stop('prjx-releases is not on main. A push to main is what publishes.');
-  ask('git', ['pull', '-q', '--ff-only']);
+// What is released can be found again by everybody, and the push publishes this version and nothing else. A dry run says so and goes on.
+const demand = (isSo, why) => {
+  if (isSo) return;
+  if (!dry) stop(why);
+  console.warn(`Not yet ready to publish: ${why}`);
+};
+for (const [name, folder, why] of [['VLX', vlx, 'Only what is on its main branch is released.'], ['prjx-releases', site, 'A push to main is what publishes.']]) {
+  demand(ask('git', ['branch', '--show-current'], folder) === 'main', `${name} is not on main. ${why}`);
+  ask('git', ['fetch', '-q', 'origin', 'main'], folder);
 }
+demand(ask('git', ['rev-parse', 'HEAD'], vlx) === ask('git', ['rev-parse', 'origin/main'], vlx), 'main of VLX is not the same as origin/main. Push or pull first.');
+const waiting = ask('git', ['log', '--oneline', 'origin/main..HEAD']);
+demand(!waiting, `prjx-releases has commits that are not pushed. They would be published along with VLX:\n${waiting}`);
+if (!dry) ask('git', ['merge', '-q', '--ff-only', 'origin/main']);
 const versions = {
   'package.json': json(path.join(vlx, 'package.json')).version,
   'src-tauri/tauri.conf.json': json(path.join(vlx, 'src-tauri', 'tauri.conf.json')).version,
@@ -215,6 +225,15 @@ try {
 }
 ask('git', ['add', 'site/products.mjs', 'editions/vlx-engine.json', FEED]);
 ask('git', ['commit', '-q', '-m', `VLX ${version}`]);
-ask('git', ['push', '-q', 'origin', 'HEAD']);
+try {
+  ask('git', ['push', '-q', 'origin', 'HEAD']);
+} catch {
+  stop(`The release ${tag} is made and the commit "VLX ${version}" is here, but it could not be pushed. Installed copies were told nothing.
+Do not run this again. Finish it by hand in ${site}:
+  git pull --rebase origin main
+  npm run check -- --online
+  git push origin HEAD
+Or take it back: git reset --hard HEAD~1, and gh release delete ${tag} --cleanup-tag -R ${REPO}`);
+}
 rmSync(work, { recursive: true, force: true });
 console.log(`Published VLX ${version}. Installed copies find it within six hours, or at their next start.`);

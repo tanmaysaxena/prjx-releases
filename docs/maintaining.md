@@ -24,13 +24,13 @@ throwaway copy of its last commit, with the engine of the `vlx-engine-1` release
   accept only that one. Keep a backup offline.
 
 1. In VLX: the version in `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and `Cargo.lock`, and its entry in
-   `CHANGELOG.md`; committed. 20 GB have to be free on VLX's drive.
+   `CHANGELOG.md`; committed and pushed to `main`. This repository has to be on `main` with nothing unpushed. 20 GB have to be free on VLX's drive.
 2. The script stops if a component changed since the last edition. Settle its notices, or make a new engine release first
    (`vlx-engine.yml`, then `vlx-pack.yml`; its tag and hashes go into `editions/vlx-engine.json`). Then add `--licences-checked`.
 3. Run it with `--dry-run`. Nothing is published, and this repository stays as it was. The result is in `<drive>:\.scratch\vlx-public`.
 4. Try the edition there once with a test identity (`pnpm tauri build --no-bundle --config <file>` in `app`), so that an installed VLX is left alone.
 5. Run it without `--dry-run`, on `main`. It builds anew, makes the release, downloads the installer again to compare it, and only then
-   pushes the page and the feed (`site/vlx/update/latest.json`) in one commit. If it stops after the release, it says what to do.
+   pushes the page and the feed (`site/vlx/update/latest.json`) in one commit. If it stops after the release, also at the push, it says what to do.
 6. If the old version has a security flaw, say so in the first line of its release notes.
 
 `npm run check` fails if the feed and the page name different versions. Never edit the feed by hand: its signature would not fit.
