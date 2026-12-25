@@ -33,7 +33,7 @@ export const PRODUCTS = [
       title: 'From click to couch, in one app',
       items: [
         ['A video player built in', 'Press play inside Haul, even while the title is still downloading. Formats it cannot show open in VLX.', 'play_circle'],
-        ['Cast it to the TV', 'Send a title to an Apple TV, Chromecast or DLNA TV, with pause, seek and volume. Windows, with VLX installed.', 'cast'],
+        ['Cast to all your devices*', 'Send a title to your TV with pause, seek and volume. *Apple TV, Chromecast and DLNA, on Windows with VLX installed. Still being confirmed.', 'cast'],
         ['Torrents and downloads together', 'One list for both, with their own folders for not started, in progress and completed.', 'layers'],
         ['Flash memory', 'Watched titles delete themselves after the days you choose. Off until you turn it on, and they are gone for good.', 'auto_delete'],
         ['Storage that looks after itself', 'Folder rules file each download for you, and Flash memory frees the space. No weekly clean-up.', 'cleaning_services'],
