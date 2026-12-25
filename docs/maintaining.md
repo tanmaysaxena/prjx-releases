@@ -14,22 +14,27 @@ A platform with no entry in `downloads` shows a switched-off "Coming soon" butto
 
 ## A new version of VLX
 
-VLX is built here from a throwaway copy, with the engine of the `vlx-engine-1` release. Use a drive with 20 GB free.
+`node scripts/publish-vlx.mjs <path to VLX> <version> --soft|--hard --notes "One sentence for the user." [--dry-run]` builds VLX from a
+throwaway copy of its last commit, with the engine of the `vlx-engine-1` release, tests it, releases it, and tells installed copies.
 
-1. `git diff --stat <commit in editions/vlx-engine.json> <new commit> -- THIRD_PARTY_LICENSES.md engine src-tauri/Cargo.lock cast-helper/requirements.txt cast-helper/manifest.json pnpm-lock.yaml`
-   in the app's repo. If a component or its version changed, settle the notices or make a new engine release first
-   (`vlx-engine.yml`, then `vlx-pack.yml`).
-2. Put the new commit into `editions/vlx-engine.json`, then `node editions/vlx.mjs <path to VLX> <empty folder>`.
-3. Download `vlx-engine-licences.zip` from the engine release, compare its hash with `SHA256SUMS.txt`, and copy it into the
-   folder as `engine-licences.zip`, before any cargo command.
-4. There: `pnpm install --frozen-lockfile`, `pnpm engine`, `pnpm cast:build`. Then all tests: `pnpm test`, `pnpm typecheck`,
-   `pnpm test:cast`, `cargo test --manifest-path src-tauri/Cargo.toml`, `pnpm corpus`.
-5. `pnpm tauri build --bundles nsis`. Unpack the installer with 7-Zip and look: the licence files are there, the engine's files
-   have the hashes of the edition's engine, `cast\ffmpeg\decoders.json` exists, and `THIRD_PARTY_LICENSES.md` names the engine release.
-6. Run it once with a test identity (`pnpm tauri build --no-bundle --config <file>`), so that an installed VLX is left alone.
-7. Notices: `node scripts/notices.mjs <folder> THIRD_PARTY_NOTICES.txt`. Write `SHA256SUMS.txt` for the installer.
-8. `gh release create vlx-v<version> --latest=false` with the three files. Only then update `site/products.mjs`, run
-   `npm run check -- --online`, and push. If the old version has a security flaw, say so in the first line of its notes.
+- **`--soft`**: downloaded quietly, installed when VLX is next closed. **`--hard`**: for a fault that matters. VLX asks for a restart, again
+  and again, but never during a film. It holds for every older version, also if softer ones follow. One of the two has to be said.
+- `--notes` is what VLX shows. The release gets the entry of VLX's `CHANGELOG.md`.
+- **The key** is at `%USERPROFILE%\.vlx-signing\update.key` on the owner's PC, and nowhere here. Never replace it: installed copies
+  accept only that one. Keep a backup offline.
+
+1. In VLX: the version in `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and `Cargo.lock`, and its entry in
+   `CHANGELOG.md`; committed. 20 GB have to be free on VLX's drive.
+2. The script stops if a component changed since the last edition. Settle its notices, or make a new engine release first
+   (`vlx-engine.yml`, then `vlx-pack.yml`; its tag and hashes go into `editions/vlx-engine.json`). Then add `--licences-checked`.
+3. Run it with `--dry-run`. Nothing is published, and this repository stays as it was. The result is in `<drive>:\.scratch\vlx-public`.
+4. Try the edition there once with a test identity (`pnpm tauri build --no-bundle --config <file>` in `app`), so that an installed VLX is left alone.
+5. Run it without `--dry-run`, on `main`. It builds anew, makes the release, downloads the installer again to compare it, and only then
+   pushes the page and the feed (`site/vlx/update/latest.json`) in one commit. If it stops after the release, it says what to do.
+6. If the old version has a security flaw, say so in the first line of its release notes.
+
+`npm run check` fails if the feed and the page name different versions. Never edit the feed by hand: its signature would not fit.
+To withdraw a version, publish a newer one.
 
 ## Haul's marketplace feeds
 

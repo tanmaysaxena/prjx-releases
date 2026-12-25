@@ -1,7 +1,7 @@
 // Makes the whole site into dist/ from products.mjs and one template. No framework.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { PRODUCTS, SITE } from './products.mjs';
 
@@ -188,6 +188,8 @@ export function build() {
   cpSync('site/assets', `${OUT}/assets`, { recursive: true });
   // The list Haul's marketplace reads. An edit pushed here reaches every copy without a new version.
   cpSync('site/haul', `${OUT}/haul`, { recursive: true });
+  // The signed file that installed copies of VLX read. scripts/publish-vlx.mjs writes it; there is none before the first such release.
+  if (existsSync('site/vlx')) cpSync('site/vlx', `${OUT}/vlx`, { recursive: true });
   writeFileSync(`${OUT}/.nojekyll`, '');
 }
 

@@ -1,0 +1,3 @@
+# Signed byte for byte.
+site/vlx/update/* -text
+scripts/fixtures/* -text

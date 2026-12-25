@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "build": "node site/build.mjs",
-    "check": "node scripts/check.mjs"
+    "check": "node scripts/check.mjs",
+    "test": "node --test scripts/vlx-feed.test.mjs"
   },
   "devDependencies": {
     "@material-design-icons/svg": "^0.14.15",

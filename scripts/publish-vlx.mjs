@@ -1,0 +1,220 @@
+// Builds the public edition of VLX from its last commit, tests it, releases it and tells installed copies of it.
+//   node scripts/publish-vlx.mjs <path to VLX> <version> --soft|--hard --notes "One sentence for the user." [--dry-run]
+// --soft: installed when VLX is next closed. --hard: for a fault that matters. VLX asks for a restart, again and again; from every version
+//   before this one. There is no default.
+// --dry-run: does it all but the release, the commit and the push, and leaves this repository as it was. What would be published lies in
+//   `out` of the work folder. Do this first, and try the edition by hand as docs/maintaining.md says.
+// --installer <file>, only with --dry-run: takes this file, and neither builds nor tests.
+// --licences-checked: goes on although parts of VLX have changed since the last edition. docs/maintaining.md says what to settle before.
+// --key <file>: the private key, in place of %USERPROFILE%\.vlx-signing\update.key. Only its path is used, and it is never shown.
+// Needs `gh` signed in, pnpm, Rust, Python 3.13, 7-Zip, and 20 GB on the drive of VLX.
+import { execFileSync, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statfsSync, statSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import path from 'node:path';
+import { parseArgs } from 'node:util';
+import { FEED, installerName, installerUrl, isNewer, isSigned, movePage, nextIndex } from './vlx-feed.mjs';
+
+const { values: options, positionals } = parseArgs({
+  allowPositionals: true,
+  options: {
+    soft: { type: 'boolean' }, hard: { type: 'boolean' }, notes: { type: 'string' }, 'dry-run': { type: 'boolean' },
+    installer: { type: 'string' }, 'licences-checked': { type: 'boolean' }, key: { type: 'string' },
+  },
+});
+const [vlxPath, version] = positionals;
+const stop = (why) => {
+  console.error(why);
+  process.exit(1);
+};
+if (positionals.length !== 2 || !options.notes) stop('usage: node scripts/publish-vlx.mjs <VLX> <version> --soft|--hard --notes "…" [--dry-run]');
+if (!options.soft === !options.hard) stop('Say --soft or --hard. Hard is for a fault that matters: VLX then asks for a restart.');
+const dry = !!options['dry-run'];
+if (options.installer && !dry) stop('--installer is for --dry-run only: what is released is built and tested here.');
+
+const REPO = 'tanmaysaxena/prjx-releases';
+const site = path.resolve(import.meta.dirname, '..');
+const vlx = path.resolve(vlxPath);
+const tag = `vlx-v${version}`;
+const work = path.join(path.parse(vlx).root, '.scratch', 'vlx-public');
+const [app, out, unpacked] = ['app', 'out', 'unpacked'].map((name) => path.join(work, name));
+const key = path.resolve(options.key ?? path.join(homedir(), '.vlx-signing', 'update.key'));
+const ENGINE = path.join(site, 'editions', 'vlx-engine.json');
+const PAGE = path.join(site, 'site', 'products.mjs');
+const feedFile = path.join(site, FEED);
+
+// Everything heavy stays off the system drive.
+const env = { ...process.env, CARGO_TARGET_DIR: path.join(work, 'target'), VLX_SCRATCH: path.join(work, 'scratch') };
+env.TEMP = env.TMP = path.join(work, 'scratch', 'tmp');
+/** What a program prints. */
+const ask = (cmd, args, cwd = site) => execFileSync(cmd, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 1 << 26, windowsHide: true }).trim();
+const run = (cmd, args, cwd, more = {}) => {
+  console.log(`> ${cmd} ${args.join(' ')}`);
+  execFileSync(cmd, args, { cwd, env: { ...env, ...more }, stdio: ['ignore', 'inherit', 'inherit'], windowsHide: true });
+};
+/** pnpm and npm are scripts, which Windows starts through its shell. Only with fixed words. */
+const script = (line, cwd, more) => (process.platform === 'win32' ? run('cmd', ['/d', '/c', ...line.split(' ')], cwd, more) : run(line.split(' ')[0], line.split(' ').slice(1), cwd, more));
+const hashOf = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
+const json = (file) => JSON.parse(readFileSync(file, 'utf8'));
+
+// 1. Is everything as it should be?
+for (const [name, folder] of [['VLX', vlx], ['prjx-releases', site]]) {
+  if (ask('git', ['status', '--porcelain'], folder)) stop(`${name} has changes that are not committed (${folder}).`);
+}
+if (!dry) {
+  if (ask('git', ['branch', '--show-current']) !== 'main') stop('prjx-releases is not on main. A push to main is what publishes.');
+  ask('git', ['pull', '-q', '--ff-only']);
+}
+const versions = {
+  'package.json': json(path.join(vlx, 'package.json')).version,
+  'src-tauri/tauri.conf.json': json(path.join(vlx, 'src-tauri', 'tauri.conf.json')).version,
+  'src-tauri/Cargo.toml': /^version = "(.+)"/m.exec(readFileSync(path.join(vlx, 'src-tauri', 'Cargo.toml'), 'utf8'))?.[1],
+};
+for (const [file, found] of Object.entries(versions)) if (found !== version) stop(`${file} of VLX says ${found}, not ${version}.`);
+const changes = readFileSync(path.join(vlx, 'CHANGELOG.md'), 'utf8').split(/^## /m).find((part) => part.split(/\s/)[0] === version);
+if (!changes) stop(`CHANGELOG.md of VLX has no entry for ${version}.`);
+const moved = movePage(readFileSync(PAGE, 'utf8'), version);
+if (!isNewer(version, moved.old)) stop(`${version} is not newer than ${moved.old}, which is on the page.`);
+if (!existsSync(key)) stop(`The signing key is not at ${key}. Do not make a new one: installed copies accept only the old one.`);
+const publicKey = readFileSync(path.join(vlx, 'src-tauri', 'update.pub'), 'utf8');
+let last = null;
+if (existsSync(feedFile)) {
+  const old = json(feedFile);
+  if (!isSigned(old.index, old.signature, publicKey)) stop('The signature of the present feed does not fit update.pub of VLX. Installed copies would refuse a feed with another key.');
+  last = JSON.parse(old.index);
+}
+// Throws if the notes or the version do not fit, before hours of building.
+nextIndex(last, { version, hard: options.hard, notes: options.notes });
+if (!dry && spawnSync('gh', ['release', 'view', tag, '-R', REPO], { stdio: 'ignore', windowsHide: true }).status === 0) stop(`The release ${tag} is there already.`);
+const { bavail, bsize } = statfsSync(path.parse(vlx).root);
+if (!options.installer && bavail * bsize < 20e9) stop(`Less than 20 GB are free on ${path.parse(vlx).root}`);
+
+// 2. Do the licences still fit?
+const engine = json(ENGINE);
+const commit = ask('git', ['rev-parse', '--short', 'HEAD'], vlx);
+const parts = ['THIRD_PARTY_LICENSES.md', 'engine', 'src-tauri/Cargo.lock', 'cast-helper/requirements.txt', 'cast-helper/manifest.json', 'pnpm-lock.yaml'];
+const differ = ask('git', ['diff', '--stat', engine.commit, commit, '--', ...parts], vlx);
+if (differ && !options['licences-checked']) {
+  // The version of VLX itself is in Cargo.lock too.
+  const isVersionOnly = ask('git', ['diff', '--numstat', engine.commit, commit, '--', ...parts], vlx) === '1\t1\tsrc-tauri/Cargo.lock';
+  if (!isVersionOnly) stop(`Parts of VLX have changed since the last edition (${engine.commit}):\n${differ}\nSettle their notices, or make a new engine release first (docs/maintaining.md). Then add --licences-checked.`);
+}
+
+// 3. to 5. The edition: made, tested, built, looked into.
+rmSync(work, { recursive: true, force: true });
+for (const folder of [env.TEMP, out]) mkdirSync(folder, { recursive: true });
+const installer = path.join(out, installerName(version));
+if (options.installer) {
+  copyFileSync(options.installer, installer);
+} else {
+  run('node', [path.join(site, 'editions', 'vlx.mjs'), vlx, app, commit], site);
+  const licences = path.join(work, 'licences');
+  run('gh', ['release', 'download', engine.tag, '-R', REPO, '-p', 'vlx-engine-licences.zip', '-p', 'SHA256SUMS.txt', '-D', licences], site);
+  const zip = path.join(licences, 'vlx-engine-licences.zip');
+  if (!readFileSync(path.join(licences, 'SHA256SUMS.txt'), 'utf8').toLowerCase().includes(hashOf(zip))) stop('vlx-engine-licences.zip does not have the hash in SHA256SUMS.txt.');
+  // Before any cargo command: the bundle lists it.
+  copyFileSync(zip, path.join(app, 'engine-licences.zip'));
+  for (const line of ['pnpm install --frozen-lockfile', 'pnpm engine', 'pnpm cast:build', 'pnpm test', 'pnpm typecheck', 'pnpm test:cast']) script(line, app);
+  run('cargo', ['test', '--manifest-path', 'src-tauri/Cargo.toml'], app);
+  // The samples are large, and stay where VLX keeps them.
+  script('pnpm corpus', app, { VLX_SCRATCH: path.join(path.parse(vlx).root, '.scratch', 'prj-vlx') });
+  script('pnpm tauri build --bundles nsis', app);
+  copyFileSync(path.join(env.CARGO_TARGET_DIR, 'release', 'bundle', 'nsis', installerName(version)), installer);
+  lookInside();
+}
+
+function lookInside() {
+  const zip = process.env.SEVEN_ZIP ?? 'C:\\Program Files\\7-Zip\\7z.exe';
+  execFileSync(zip, ['x', '-y', `-o${unpacked}`, installer], { stdio: ['ignore', 'ignore', 'inherit'], windowsHide: true });
+  const at = (name) => path.join(unpacked, name);
+  for (const name of ['vlx.exe', 'engine-licences.zip', 'cast/licences', 'cast/ffmpeg/decoders.json', 'lib/midi']) {
+    if (!existsSync(at(name))) stop(`The installer lacks ${name}.`);
+  }
+  for (const name of ['lib/libmpv-2.dll', 'cast/ffmpeg/ffmpeg.exe', 'cast/ffmpeg/decoders.json', 'cast/vlx-cast.exe', 'engine-licences.zip']) {
+    const own = name.includes('/') ? path.join('src-tauri', name) : name;
+    if (hashOf(at(name)) !== hashOf(path.join(app, own))) stop(`${name} in the installer is not the one of this edition.`);
+  }
+  const licences = readFileSync(at('THIRD_PARTY_LICENSES.md'), 'utf8');
+  if (!licences.includes(`releases/tag/${engine.tag}`) || licences.includes('Before any public release')) stop('THIRD_PARTY_LICENSES.md in the installer is not the one of this edition.');
+  if (/openh264/i.test(ask(at('cast/ffmpeg/ffmpeg.exe'), ['-hide_banner', '-buildconf']).replaceAll('--disable-libopenh264', ''))) stop('FFmpeg in the installer has OpenH264.');
+}
+
+// 7. What goes beside it.
+const { size } = statSync(installer);
+const sha256 = hashOf(installer);
+if (!options.installer) run('node', [path.join(site, 'scripts', 'notices.mjs'), app, path.join(out, 'THIRD_PARTY_NOTICES.txt')], site);
+writeFileSync(path.join(out, 'SHA256SUMS.txt'), `${sha256}  ${installerName(version)}\n`);
+const notes = path.join(work, 'notes.md');
+writeFileSync(notes, `VLX ${version}, for Windows 10/11 (64-bit). VLX is a working name.
+
+${options.hard ? `**${options.notes.trim()} Please update.**\n\n` : ''}${changes.slice(changes.indexOf('\n') + 1).trim()}
+
+**Engine:** our own LGPL build of libmpv and FFmpeg. Licences and source: the [${engine.tag}](https://github.com/${REPO}/releases/tag/${engine.tag}) release.
+
+The installer is not signed and has not been run on a clean computer. Casting is little tried on real TVs.
+`);
+
+// The feed: signed with the private key, and checked with the public one that this VLX and the installed ones have.
+const index = JSON.stringify(nextIndex(last, { version, hard: options.hard, sha256, size, notes: options.notes, published: new Date().toISOString() }));
+const unsigned = path.join(work, 'index.json');
+writeFileSync(unsigned, index);
+const tauri = [app, vlx].map((folder) => path.join(folder, 'node_modules', '@tauri-apps', 'cli', 'tauri.js')).find(existsSync);
+if (!tauri) stop('The Tauri CLI is not there. Run pnpm install in VLX.');
+const signer = spawnSync(process.execPath, [tauri, 'signer', 'sign', '-f', key, '-p', '', unsigned], { stdio: 'ignore', windowsHide: true });
+if (signer.status !== 0) stop('The feed could not be signed.');
+const signature = readFileSync(`${unsigned}.sig`, 'utf8').trim();
+if (!isSigned(index, signature, publicKey)) stop(`The key at ${key} does not belong to update.pub of VLX. Installed copies would refuse the feed.`);
+const feed = `${JSON.stringify({ index, signature })}\n`;
+
+/** The feed and the page that names the same version. Returns what puts them back. */
+function writeSite() {
+  const before = [PAGE, ENGINE, feedFile].map((file) => [file, existsSync(file) ? readFileSync(file) : null]);
+  mkdirSync(path.dirname(feedFile), { recursive: true });
+  writeFileSync(feedFile, feed);
+  writeFileSync(PAGE, moved.text);
+  writeFileSync(ENGINE, readFileSync(ENGINE, 'utf8').replace(`"commit": "${engine.commit}"`, `"commit": "${commit}"`));
+  return () => {
+    for (const [file, bytes] of before) bytes ? writeFileSync(file, bytes) : rmSync(file, { force: true });
+    if (!last) rmSync(path.join(site, 'site', 'vlx'), { recursive: true, force: true });
+  };
+}
+
+if (dry) {
+  writeFileSync(path.join(out, 'latest.json'), feed);
+  const undo = writeSite();
+  try {
+    script('npm run check', site);
+  } finally {
+    undo();
+  }
+  console.log(`\nWould release ${tag} (${options.hard ? 'hard' : 'soft'}):\n${readdirSync(out).map((name) => `  ${name}`).join('\n')}\n${JSON.stringify(JSON.parse(index), null, 2)}\nNothing was published. It lies in ${out}; ${work} can be deleted.`);
+  process.exit(0);
+}
+
+// 8. The release first, then what points at it.
+run('gh', ['release', 'create', tag, '-R', REPO, '--latest=false', '--title', `VLX ${version}`, '--notes-file', notes, ...readdirSync(out).map((name) => path.join(out, name))], site);
+const online = async () => {
+  const answer = await fetch(installerUrl(version));
+  if (!answer.ok) return false;
+  return createHash('sha256').update(Buffer.from(await answer.arrayBuffer())).digest('hex') === sha256;
+};
+let isThere = false;
+for (let tries = 0; tries < 5 && !isThere; tries++) {
+  if (tries) await new Promise((done) => setTimeout(done, 10_000));
+  isThere = await online().catch(() => false);
+}
+if (!isThere) stop(`The release ${tag} is made, but its installer cannot be downloaded as it was built. Installed copies were told nothing. Look at the release and delete it, then run this again.`);
+const undo = writeSite();
+try {
+  script('npm run check -- --online', site);
+} catch (error) {
+  undo();
+  console.error(`The release ${tag} is made, but the site does not pass its check. Installed copies were told nothing. Delete the release and run this again.`);
+  throw error;
+}
+ask('git', ['add', 'site/products.mjs', 'editions/vlx-engine.json', FEED]);
+ask('git', ['commit', '-q', '-m', `VLX ${version}`]);
+ask('git', ['push', '-q', 'origin', 'HEAD']);
+rmSync(work, { recursive: true, force: true });
+console.log(`Published VLX ${version}. Installed copies find it within six hours, or at their next start.`);

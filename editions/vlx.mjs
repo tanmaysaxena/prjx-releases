@@ -1,5 +1,5 @@
 // Makes the public edition of VLX in a throwaway copy. The app's own repository is only read.
-//   node editions/vlx.mjs <path to VLX> <empty output folder>
+//   node editions/vlx.mjs <path to VLX> <empty output folder> [<commit>, in place of the one in vlx-engine.json]
 // Rules:
 //   1. The video engine (libmpv and FFmpeg) is our own LGPL build, published with its source (editions/vlx-engine.json).
 //   2. Every licence text of what is inside the engine ships with the installer.
@@ -16,9 +16,10 @@ mkdirSync(target, { recursive: true });
 if (readdirSync(target).length) throw new Error(`${target} is not empty`);
 
 const engine = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'vlx-engine.json'), 'utf8'));
+const commit = process.argv[4] ?? engine.commit;
 // A clone, not a copy of the folder: uncommitted work stays where it is.
 execFileSync('git', ['clone', '-q', '--no-hardlinks', source, target]);
-execFileSync('git', ['-C', target, 'checkout', '-q', engine.commit]);
+execFileSync('git', ['-C', target, 'checkout', '-q', commit]);
 execFileSync('git', ['-C', target, 'remote', 'remove', 'origin']);
 
 const file = (name) => join(target, name);

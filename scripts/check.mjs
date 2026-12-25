@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { build } from '../site/build.mjs';
 import { PRODUCTS } from '../site/products.mjs';
+import { FEED } from './vlx-feed.mjs';
 
 build();
 const pages = ['', 'licence/', ...PRODUCTS.map((p) => `${p.slug}/`)];
@@ -26,6 +27,14 @@ for (const p of PRODUCTS.filter((x) => x.kind === 'app')) {
 for (const p of PRODUCTS.filter((x) => x.kind === 'app' && x.status !== 'Coming soon')) {
   const html = readFileSync(`dist/${p.slug}/index.html`, 'utf8');
   for (const key of Object.keys(p.downloads)) assert.ok(html.includes(`id="guide-${key}"`), `${p.slug}: no install steps for ${key}`);
+}
+// Whoever downloads VLX and whoever is updated get the same file.
+if (existsSync(FEED)) {
+  const index = JSON.parse(JSON.parse(readFileSync(FEED, 'utf8')).index);
+  const vlx = PRODUCTS.find((p) => p.slug === 'vlx');
+  assert.equal(index.version, vlx.version, 'the update feed of VLX and its page name different versions');
+  assert.equal(index.url, vlx.downloads.windows.url, 'the update feed of VLX and its page name different installers');
+  assert.deepEqual(readFileSync(FEED.replace('site/', 'dist/')), readFileSync(FEED), 'the update feed of VLX is not on the site as it was signed');
 }
 if (process.argv.includes('--online')) {
   for (const p of PRODUCTS) {
