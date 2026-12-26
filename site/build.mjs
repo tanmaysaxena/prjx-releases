@@ -110,7 +110,7 @@ const pairs = (list, extra = '') => `<ul class="cards${extra}">${list.map(([t, d
 export function home() {
   return page(`${SITE.name}: ${SITE.tagline}`, SITE.intro, './', `<section class="hero center"><h1 class="ds-display-hero split">${esc(SITE.tagline)}</h1><p class="intro">${esc(SITE.intro)}</p></section>
 <section id="apps">${heading('Apps')}${cards('app', './')}</section>
-<section id="tools">${heading('Developer tools')}${cards('tool', './')}</section>`);
+<section id="tools">${heading('Developer tools')}<p class="why">Skills packages are free forever for individuals and noncommercial use.</p>${cards('tool', './')}</section>`);
 }
 
 /** A screenshot in a window frame. It opens full size, which helps on a phone. */
