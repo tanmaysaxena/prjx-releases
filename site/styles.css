@@ -34,6 +34,9 @@ html { scroll-padding-top: var(--strip); }
   header nav { display: flex; gap: 20px; color: var(--color-content-secondary); }
   .brand { font-family: 'Jura', var(--font-body); font-weight: 700; font-size: 1.25rem; }
   section { margin: 0 0 112px; }
+  /* Three quiet dots between one section and the next. They separate and nothing more. */
+  main > section:not(:last-child), main > .stage:not(:last-child) { margin-bottom: 56px; }
+  main > section:not(:last-child)::after, main > .stage:not(:last-child)::after { content: ''; display: block; grid-column: 1 / -1; width: 4px; height: 4px; margin: 56px auto 0; border-radius: var(--radius-pill); background: var(--color-content-disabled); box-shadow: -16px 0 0 var(--color-content-disabled), 16px 0 0 var(--color-content-disabled); }
   .strip { position: fixed; z-index: 20; top: 0; left: 0; display: flex; align-items: center; justify-content: center; width: 100%; height: var(--strip); margin: 0; padding: 0 12px; text-align: center; font-size: var(--text-body-sm); font-weight: 600; color: var(--color-action-primary); background: color-mix(in srgb, var(--color-action-primary) 12%, var(--color-surface-base)); }
   .progress { position: fixed; z-index: 20; top: var(--strip); left: 0; width: 100%; height: 3px; transform: scaleX(0); transform-origin: left; background: var(--color-action-primary); }
 
@@ -64,9 +67,9 @@ html { scroll-padding-top: var(--strip); }
   .allow { margin: 4px 0 8px; font-weight: 600; }
   .allow a { color: var(--color-action-primary); }
   .why { max-width: 640px; margin: -12px auto 28px; text-align: center; }
-  .steps { list-style: none; counter-reset: step; margin: 0; padding: 0; text-align: left; }
-  .steps li { counter-increment: step; position: relative; padding: 0 0 14px 40px; }
-  .steps li::before { content: counter(step); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 26px; height: 26px; border-radius: var(--radius-pill); background: var(--color-action-primary); color: var(--color-action-primary-ink); font-weight: 700; }
+  .steps { list-style: none; counter-reset: step; margin: 0; padding: 0; }
+  .steps li { counter-increment: step; padding: 0 0 14px; }
+  .steps li::before { content: counter(step); display: grid; place-items: center; width: 26px; height: 26px; margin: 0 auto 6px; border-radius: var(--radius-pill); background: var(--color-action-primary); color: var(--color-action-primary-ink); font-weight: 700; }
   .steps strong { display: block; }
   .steps span { color: var(--color-content-secondary); overflow-wrap: anywhere; }
   .steps b { color: var(--color-content-primary); }
@@ -79,10 +82,10 @@ html { scroll-padding-top: var(--strip); }
   /* Cards: Camo's raised surface, paper grain, pointer light and sweep. The list item is what scrolls in. */
   .cards { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
   .cards > li { display: flex; flex: 1 1 300px; max-width: 520px; min-width: 0; }
-  .card { display: block; width: 100%; padding: 24px; border: 1px solid var(--color-stroke-subtle); border-radius: var(--radius-card); background-color: var(--elevation-glass-nested); text-decoration: none; overflow: hidden; }
+  .card { display: block; width: 100%; padding: 24px; text-align: center; border: 1px solid var(--color-stroke-subtle); border-radius: var(--radius-card); background-color: var(--elevation-glass-nested); text-decoration: none; overflow: hidden; }
   .card p:last-child { margin: 0; }
   a.card:hover, a.card:focus-visible { border-color: var(--color-action-primary); }
-  .icon { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 16px; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--color-action-primary) 12%, transparent); color: var(--color-action-primary); }
+  .icon { display: grid; place-items: center; width: 44px; height: 44px; margin: 0 auto 16px; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--color-action-primary) 12%, transparent); color: var(--color-action-primary); }
   .icon svg { width: 24px; height: 24px; fill: currentColor; }
   .highlights .card { border-color: color-mix(in srgb, var(--color-action-primary) 35%, transparent); }
 
@@ -114,13 +117,14 @@ html { scroll-padding-top: var(--strip); }
   pre { overflow-x: auto; margin: 16px 0; padding: 16px; text-align: left; background: var(--color-surface-secondary-inv); border: 1px solid var(--color-stroke-subtle); border-radius: var(--radius-sm); }
   pre.wrap { white-space: pre-wrap; }
   .notes { list-style: disc; padding-left: 20px; color: var(--color-content-secondary); }
-  .story { max-width: 720px; margin-inline: auto; }
+  .story { max-width: 720px; margin-inline: auto; text-align: center; }
   .cta { text-align: center; padding: 48px 24px; }
-  .cta .icon { margin-inline: auto; }
   footer { padding-top: 24px; padding-bottom: 48px; border-top: 1px solid var(--color-stroke-subtle); color: var(--color-content-tertiary); }
 
   @media (max-width: 800px) {
     section { margin-bottom: 72px; }
+    main > section:not(:last-child), main > .stage:not(:last-child) { margin-bottom: 36px; }
+    main > section:not(:last-child)::after, main > .stage:not(:last-child)::after { margin-top: 36px; }
     .feature, .feature:nth-of-type(odd), .feature.narrow { grid-template-columns: minmax(0, 1fr); gap: 20px; }
     .feature:nth-of-type(odd) > div { order: 0; }
   }
@@ -139,7 +143,7 @@ html { scroll-padding-top: var(--strip); }
     .cards .icon { width: 36px; height: 36px; margin-bottom: 10px; }
     .cards .icon svg { width: 20px; height: 20px; }
     .cards .steps li { padding: 0 0 12px; }
-    .cards .steps li::before { position: static; width: 22px; height: 22px; margin-bottom: 4px; }
+    .cards .steps li::before { width: 22px; height: 22px; margin-bottom: 4px; }
     /* The install cards are the exception: one swipeable row, each 65% of the screen, the next one showing. */
     #install .cards { display: flex; flex-wrap: nowrap; justify-content: safe center; gap: 12px; margin-inline: -20px; padding: 4px 20px 12px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-padding-inline: 20px; overscroll-behavior-x: contain; }
     #install .cards > li { flex: 0 0 65vw; scroll-snap-align: start; }
