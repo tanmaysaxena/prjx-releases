@@ -84,8 +84,10 @@ export const PRODUCTS = [
       ['Save a copy your way', 'The whole film or a section, without loss or as MP4, MKV, WebM or music.', 'transform'],
       ['Find missing subtitles', 'Search OpenSubtitles from the player, with your own free key.', 'subtitles'],
       ['Skip the intro', 'A button while a series’ intro plays, found by its chapter or by the sound that episodes share.', 'skip_next'],
+      ['Pick up where you left off', 'A film you had not finished offers to continue where you stopped.', 'restore'],
       ['Make it fit', 'Speed, sync, equaliser, subtitle style and picture in one panel.', 'tune'],
       ['Send it to the TV', 'Cast to Apple TV, Chromecast and DLNA.', 'cast'],
+      ['Updates itself', 'A new version is downloaded quietly and installed when you close VLX. You can switch it off.', 'system_update'],
       ['Keep it private', 'No accounts and no telemetry.', 'lock'],
     ],
     uses: [
