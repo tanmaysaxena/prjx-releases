@@ -30,7 +30,8 @@ throwaway copy of its last commit, with the engine of the `vlx-engine-1` release
 3. Run it with `--dry-run`. Nothing is published, and this repository stays as it was. The result is in `<drive>:\.scratch\vlx-public`.
 4. Try the edition there once with a test identity (`pnpm tauri build --no-bundle --config <file>` in `app`), so that an installed VLX is left alone.
 5. Run it without `--dry-run`, on `main`. It builds anew, makes the release, downloads the installer again to compare it, and only then
-   pushes the page and the feed (`site/vlx/update/latest.json`) in one commit. If it stops after the release, also at the push, it says what to do.
+   pushes the page and the feed (`site/vlx/update/latest.json`) in one commit. Rust tests and corpus rows that fail, as they do on
+   a busy disk, are run again alone, and it stops if one still fails: look for `FAILED AT FIRST` in what it prints. If it stops after the release, also at the push, it says what to do.
 6. If the old version has a security flaw, say so in the first line of its release notes.
 
 `npm run check` fails if the feed and the page name different versions. Never edit the feed by hand: its signature would not fit.

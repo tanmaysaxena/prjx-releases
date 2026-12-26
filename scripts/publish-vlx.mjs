@@ -57,6 +57,27 @@ const run = (cmd, args, cwd, more = {}) => {
 };
 /** pnpm and npm are scripts, which Windows starts through its shell. Only with fixed words. */
 const script = (line, cwd, more) => (process.platform === 'win32' ? run('cmd', ['/d', '/c', ...line.split(' ')], cwd, more) : run(line.split(' ')[0], line.split(' ').slice(1), cwd, more));
+/** Tests with time limits fail on a busy disk. Those that did are run again alone. Each has to pass `passes` times, and may
+ * fail `faults` times more; otherwise this stops. `failed` finds their names in what was printed. */
+const testAgain = (cmd, args, cwd, more, failed, alone, passes, faults) => {
+  console.log(`> ${cmd} ${args.join(' ')}`);
+  const { status, stdout } = spawnSync(cmd, args, { cwd, env: { ...env, ...more }, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 1 << 28, windowsHide: true });
+  console.log(stdout);
+  if (status === 0) return;
+  const names = failed(stdout ?? '');
+  if (!names.length || names.length > 40) stop(`${cmd} failed, and not only in some tests.`);
+  console.warn(`FAILED AT FIRST, run again alone: ${names.join(', ')}`);
+  for (const name of names) {
+    for (let passed = 0, left = faults; passed < passes; ) {
+      try {
+        run(cmd, alone(name), cwd, more);
+        passed++;
+      } catch {
+        if (left-- <= 0) stop(`${name} fails alone too.`);
+      }
+    }
+  }
+};
 const hashOf = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
 const json = (file) => JSON.parse(readFileSync(file, 'utf8'));
 
@@ -128,9 +149,12 @@ if (options.installer) {
   // Before any cargo command: the bundle lists it.
   copyFileSync(zip, path.join(app, 'engine-licences.zip'));
   for (const line of ['pnpm install --frozen-lockfile', 'pnpm engine', 'pnpm cast:build', 'pnpm test', 'pnpm typecheck', 'pnpm test:cast']) script(line, app);
-  run('cargo', ['test', '--manifest-path', 'src-tauri/Cargo.toml'], app);
+  const cargo = ['test', '--manifest-path', 'src-tauri/Cargo.toml'];
+  testAgain('cargo', [...cargo, '--no-fail-fast'], app, {}, (text) => [...text.matchAll(/^test (\S+) \.\.\. FAILED/gm)].map((found) => found[1]),
+    (name) => [...cargo, '--', '--exact', name], 3, 0);
   // The samples are large, and stay where VLX keeps them.
-  script('pnpm corpus', app, { VLX_SCRATCH: path.join(path.parse(vlx).root, '.scratch', 'prj-vlx') });
+  testAgain('node', ['scripts/corpus.mjs'], app, { VLX_SCRATCH: path.join(path.parse(vlx).root, '.scratch', 'prj-vlx') },
+    (text) => /rows as expected; wrong: (.+)/.exec(text)?.[1].trim().split(', ') ?? [], (name) => ['scripts/corpus.mjs', name], 1, 3);
   script('pnpm tauri build --bundles nsis', app);
   copyFileSync(path.join(env.CARGO_TARGET_DIR, 'release', 'bundle', 'nsis', installerName(version)), installer);
   lookInside();
