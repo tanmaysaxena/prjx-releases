@@ -8,7 +8,7 @@
 // --release-notes <file>: the text of the release, in place of the entry in VLX's CHANGELOG.md and the lines around it.
 // --licences-checked: goes on although parts of VLX have changed since the last edition. docs/maintaining.md says what to settle before.
 // --key <file>: the private key, in place of %USERPROFILE%\.vlx-signing\update.key. Only its path is used, and it is never shown.
-// Needs `gh` signed in, pnpm, Rust, Python 3.13, 7-Zip, and 20 GB on the drive of VLX.
+// Needs `gh` signed in, pnpm, Rust on the PATH, Python 3.13, 7-Zip, and 20 GB on the drive of VLX.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statfsSync, statSync, writeFileSync } from 'node:fs';
@@ -123,10 +123,14 @@ if (!dry && spawnSync('gh', ['release', 'view', tag, '-R', REPO], { stdio: 'igno
 const { bavail, bsize } = statfsSync(path.parse(vlx).root);
 if (!options.installer && bavail * bsize < 20e9) stop(`Less than 20 GB are free on ${path.parse(vlx).root}`);
 
+// The helper that runs a site's script is built with cargo too, before the tests. Better to miss it now than after an hour.
+if (!options.installer) for (const tool of ['cargo', 'rustc']) if (spawnSync(tool, ['--version'], { stdio: 'ignore', windowsHide: true }).status !== 0) stop(`${tool} does not run. Is Rust on the PATH?`);
+
 // 2. Do the licences still fit?
 const engine = json(ENGINE);
 const commit = ask('git', ['rev-parse', '--short', 'HEAD'], vlx);
-const parts = ['THIRD_PARTY_LICENSES.md', 'engine', 'src-tauri/Cargo.lock', 'cast-helper/requirements.txt', 'cast-helper/manifest.json', 'pnpm-lock.yaml'];
+const parts = ['THIRD_PARTY_LICENSES.md', 'engine', 'src-tauri/Cargo.lock', 'cast-helper/requirements.txt', 'cast-helper/manifest.json',
+  'cast-helper/js/Cargo.lock', 'cast-helper/licences', 'licences', 'pnpm-lock.yaml'];
 const differ = ask('git', ['diff', '--stat', engine.commit, commit, '--', ...parts], vlx);
 if (differ && !options['licences-checked']) {
   // The version of VLX itself is in Cargo.lock too.
@@ -164,10 +168,22 @@ function lookInside() {
   const zip = process.env.SEVEN_ZIP ?? 'C:\\Program Files\\7-Zip\\7z.exe';
   execFileSync(zip, ['x', '-y', `-o${unpacked}`, installer], { stdio: ['ignore', 'ignore', 'inherit'], windowsHide: true });
   const at = (name) => path.join(unpacked, name);
-  for (const name of ['vlx.exe', 'engine-licences.zip', 'cast/licences', 'cast/ffmpeg/decoders.json', 'lib/midi']) {
-    if (!existsSync(at(name))) stop(`The installer lacks ${name}.`);
+  const texts = [...['THIRD_PARTY_NOTICES.txt', 'LGPL-2.1.txt', 'LGPL-3.0.txt', 'GPL-3.0.txt', 'fonts/OFL-jura.txt'].map((name) => `licences/${name}`),
+    ...['CPython.txt', 'FFmpeg.txt', 'vlx-js.txt'].map((name) => `cast/licences/${name}`)];
+  for (const name of ['vlx.exe', 'cast/licences', 'lib/midi', ...texts]) if (!existsSync(at(name))) stop(`The installer lacks ${name}.`);
+  // Every package of the cast helper has its text, yt-dlp among them. mutagen, which yt-dlp can use, is GPL.
+  const kept = readdirSync(at('cast/licences')).map((name) => name.toLowerCase());
+  const packages = readdirSync(at('cast/lib')).map((name) => /^(.+)-([^-]+)\.dist-info$/.exec(name)).filter(Boolean);
+  for (const [, name, its] of packages) {
+    if (/^mutagen$/i.test(name)) stop('The installer has mutagen, which is GPL.');
+    const plain = (text) => text.toLowerCase().replaceAll(/[-_.]+/g, '-');
+    if (!kept.some((file) => plain(file) === plain(`${name}-${its}.txt`))) stop(`The installer has no licence text of ${name} ${its}.`);
   }
-  for (const name of ['lib/libmpv-2.dll', 'cast/ffmpeg/ffmpeg.exe', 'cast/ffmpeg/decoders.json', 'cast/vlx-cast.exe', 'engine-licences.zip']) {
+  if (!packages.some(([, name]) => name === 'yt_dlp')) stop('The installer lacks yt-dlp.');
+  // The last two: what the engine needs on a Windows without them.
+  for (const name of ['lib/libmpv-2.dll', 'cast/ffmpeg/ffmpeg.exe', 'cast/ffmpeg/decoders.json', 'cast/vlx-cast.exe', 'cast/vlx-js.exe', 'cast/lib/yt_dlp.zip',
+    'engine-licences.zip', 'licences/THIRD_PARTY_NOTICES.txt', 'cast/vcruntime140.dll', 'lib/fallback/vulkan-1.dll']) {
+    if (!existsSync(at(name))) stop(`The installer lacks ${name}.`);
     const own = name.includes('/') ? path.join('src-tauri', name) : name;
     if (hashOf(at(name)) !== hashOf(path.join(app, own))) stop(`${name} in the installer is not the one of this edition.`);
   }
@@ -179,7 +195,11 @@ function lookInside() {
 // 7. What goes beside it.
 const { size } = statSync(installer);
 const sha256 = hashOf(installer);
-if (!options.installer) run('node', [path.join(site, 'scripts', 'notices.mjs'), app, path.join(out, 'THIRD_PARTY_NOTICES.txt')], site);
+// The two texts that VLX's installer has: what is in it, and the licences of all that is compiled in.
+if (!options.installer) {
+  const both = [path.join(app, 'THIRD_PARTY_LICENSES.md'), path.join(app, 'src-tauri', 'licences', 'THIRD_PARTY_NOTICES.txt')].map((file) => readFileSync(file, 'utf8').trim());
+  writeFileSync(path.join(out, 'THIRD_PARTY_NOTICES.txt'), `Third-party notices for VLX ${version}, as they are installed with it. Paths are those in VLX's folder.\n\n${both.join(`\n\n${'='.repeat(100)}\n\n`)}\n`);
+}
 writeFileSync(path.join(out, 'SHA256SUMS.txt'), `${sha256}  ${installerName(version)}\n`);
 const notes = path.join(work, 'notes.md');
 writeFileSync(notes, options['release-notes'] ? readFileSync(options['release-notes'], 'utf8') : `VLX ${version}, for Windows 10/11 (64-bit). VLX is a working name.

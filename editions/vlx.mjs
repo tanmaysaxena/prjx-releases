@@ -45,9 +45,13 @@ change('THIRD_PARTY_LICENSES.md', 'builds: https://github.com/BtbN/FFmpeg-Builds
 change('THIRD_PARTY_LICENSES.md', /Before any public release:[\s\S]*?before any sale\.\r?\n/,
   `The source that matches libmpv, FFmpeg, FluidSynth and its libraries, libmpv-wrapper, zeroconf, cryptography and
 pydantic_core, and the way the engine was built, are at ${release.replace('download', 'tag')}.
-The licence texts of the libraries inside the engine are in engine-licences.zip, next to this file. The Rust crates and
-JavaScript packages of VLX itself are listed in THIRD_PARTY_NOTICES.txt on the download page.
+The licence texts of the libraries inside the engine are in engine-licences.zip, next to this file.
 FFmpeg in this edition has no OpenH264.
+
+Microsoft C runtime (vcruntime140.dll and vcruntime140_1.dll in cast/): Microsoft Distributable Code, copyrighted by Microsoft
+Corporation. The files come with the Windows build of CPython, unchanged, and are for use on Windows with VLX only. By using them you
+agree to Microsoft's licence terms for them: do not change them or their notices, do not reverse engineer them, and do not pass them on
+apart from a program that needs them. See also "Microsoft Distributable Code" in cast/licences/CPython.txt.
 `);
 change('src-tauri/tauri.conf.json', '"../THIRD_PARTY_LICENSES.md": "THIRD_PARTY_LICENSES.md"',
   '"../THIRD_PARTY_LICENSES.md": "THIRD_PARTY_LICENSES.md",\n      "../engine-licences.zip": "engine-licences.zip"');

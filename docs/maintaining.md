@@ -27,6 +27,8 @@ throwaway copy of its last commit, with the engine of the `vlx-engine-1` release
    `CHANGELOG.md`; committed and pushed to `main`. This repository has to be on `main` with nothing unpushed. 20 GB have to be free on VLX's drive.
 2. The script stops if a component changed since the last edition. Settle its notices, or make a new engine release first
    (`vlx-engine.yml`, then `vlx-pack.yml`; its tag and hashes go into `editions/vlx-engine.json`). Then add `--licences-checked`.
+   `THIRD_PARTY_NOTICES.txt` of the release is made of the two texts that VLX installs. Microsoft's C runtime comes with CPython's Windows build and
+   under its terms (`cast/licences/CPython.txt`): never change the file, nor take another copy without looking at Microsoft's terms.
 3. Run it with `--dry-run`. Nothing is published, and this repository stays as it was. The result is in `<drive>:\.scratch\vlx-public`.
 4. Try the edition there once with a test identity (`pnpm tauri build --no-bundle --config <file>` in `app`), so that an installed VLX is left alone.
 5. Run it without `--dry-run`, on `main`. It builds anew, makes the release, downloads the installer again to compare it, and only then
