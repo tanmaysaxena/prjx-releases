@@ -39,8 +39,10 @@ test('only an unchanged index with a signature of this key counts', () => {
 
 test('only VLX moves on the page', () => {
   const page = readFileSync(new URL('../site/products.mjs', import.meta.url), 'utf8');
-  const { text, old } = movePage(page, '99.0.1');
+  const { text, old } = movePage(page, '99.0.1', 4321);
   const changed = text.split('\n').filter((line, i) => line !== page.split('\n')[i]);
-  assert.equal(changed.length, 3);
+  assert.equal(changed.length, 4);
+  assert.ok(changed.some((line) => line.includes("commits: { at: '99.0.1', count: 4321 }")));
+  assert.throws(() => movePage(page, '99.0.1'), /number of commits/);
   assert.ok(changed.every((line) => line.includes('99.0.1') && !line.includes(old)));
 });

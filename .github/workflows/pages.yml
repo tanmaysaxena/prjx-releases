@@ -3,6 +3,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Dates and download counts are read while the site is built, so it is built once a day.
+  schedule:
+    - cron: '17 3 * * *'
 permissions:
   contents: read
   pages: write
@@ -23,6 +26,8 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: npm run check
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

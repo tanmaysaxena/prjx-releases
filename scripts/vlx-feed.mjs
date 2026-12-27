@@ -57,8 +57,9 @@ export function isSigned(text, signature, publicKey) {
   }
 }
 
-/** The page with VLX moved to `version`. Nothing else on it changes. */
-export function movePage(text, version) {
+/** The page with VLX moved to `version`, which `commits` commits made. Nothing else on it changes. */
+export function movePage(text, version, commits) {
+  if (!Number.isInteger(commits) || commits < 1) throw new Error(`"${commits}" is no number of commits`);
   const start = text.indexOf("slug: 'vlx'");
   const old = /version: '([\d.]+)'/.exec(text.slice(start))?.[1];
   if (start < 0 || !old) throw new Error('products.mjs has no VLX to move');
@@ -66,7 +67,11 @@ export function movePage(text, version) {
     if (!text.includes(from)) throw new Error(`products.mjs: expected ${from}`);
     text = text.replace(from, to);
   };
-  text = text.slice(0, start) + text.slice(start).replace(`version: '${old}'`, `version: '${version}'`);
+  const vlx = text.slice(start).replace(`version: '${old}'`, `version: '${version}'`);
+  const line = /commits: \{ at: '[\d.]+', count: \d+ \}/;
+  // Its own line, not that of the product after it.
+  if (!line.test(vlx.split("slug: '")[1])) throw new Error('products.mjs has no commits of VLX to move');
+  text = text.slice(0, start) + vlx.replace(line, `commits: { at: '${version}', count: ${commits} }`);
   change(`const VLX = 'vlx-v${old}';`, `const VLX = 'vlx-v${version}';`);
   change(installerName(old), installerName(version));
   return { text, old };

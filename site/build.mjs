@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { PRODUCTS, SITE } from './products.mjs';
+import { fetchStats, statsLine } from './stats.mjs';
 
 const OUT = 'dist';
 const PLATFORMS = [['windows', 'Windows'], ['mac', 'macOS'], ['linux', 'Linux']];
@@ -102,15 +103,16 @@ const card = (inside, href) => {
 
 const heading = (text) => `<h2 class="ds-h1-section heading split">${esc(text)}</h2>`;
 
-const cards = (kind, root) => `<ul class="cards">${PRODUCTS.filter((p) => p.kind === kind).map((p) => card(
-  `${icon(p.icon)}<h3 class="ds-h2-card">${esc(p.name)}</h3><span class="tag ds-cap-label${p.status === 'Coming soon' ? ' off' : ''}">${esc(p.status)}</span><p>${esc(p.line)}</p>`, `${root}${p.slug}/`)).join('')}</ul>`;
+const cards = (kind, root, stats) => `<ul class="cards">${PRODUCTS.filter((p) => p.kind === kind).map((p) => card(
+  `${icon(p.icon)}<h3 class="ds-h2-card">${esc(p.name)}</h3><span class="tag ds-cap-label${p.status === 'Coming soon' ? ' off' : ''}">${esc(p.status)}</span><p>${esc(p.line)}</p>${statsLine(stats[p.slug])}`, `${root}${p.slug}/`)).join('')}</ul>`;
 
 const pairs = (list, extra = '') => `<ul class="cards${extra}">${list.map(([t, d, i]) => card(`${icon(i)}<h3 class="ds-h2-card">${esc(t)}</h3><p>${esc(d)}</p>`)).join('')}</ul>`;
 
-export function home() {
+/** `stats`: what fetchStats returned. */
+export function home(stats = {}) {
   return page(`${SITE.name}: ${SITE.tagline}`, SITE.intro, './', `<section class="hero center"><h1 class="ds-display-hero split">${esc(SITE.tagline)}</h1><p class="intro">${esc(SITE.intro)}</p></section>
-<section id="apps">${heading('Apps')}${cards('app', './')}</section>
-<section id="tools">${heading('Developer tools')}<p class="why">Skills packages are free forever for individuals and noncommercial use.</p>${cards('tool', './')}</section>`);
+<section id="apps">${heading('Apps')}${cards('app', './', stats)}</section>
+<section id="tools">${heading('Developer tools')}<p class="why">Skills packages are free forever for individuals and noncommercial use.</p>${cards('tool', './', stats)}</section>`);
 }
 
 /** A screenshot in a window frame. It opens full size, which helps on a phone. */
@@ -138,14 +140,14 @@ const rows = (p) => (p.show ?? []).map((s) => `<section class="feature${s.phone 
 ${frame(p.name, s.img, s.alt, s.size, { phone: s.phone, film: s.live })}
 </section>`).join('\n');
 
-export function product(p) {
+export function product(p, stats = {}) {
   const soon = p.status === 'Coming soon';
   const get = p.kind === 'app'
     ? downloads(p)
     : `<pre><code>${esc(p.install)}</code></pre><div class="row"><a class="btn primary" href="${esc(p.link.url)}">${esc(p.link.label)}</a></div>`;
   return page(`${p.name}: ${p.line}`, p.pitch, '../', `<section class="hero center">
 <h1 class="ds-display-hero split">${esc(p.name)}</h1>
-<span class="tag ds-cap-label${soon ? ' off' : ''}">${esc(p.status)}${p.version ? ` · ${esc(p.version)}` : ''}</span><p class="line">${esc(p.line)}</p><p>${esc(p.pitch)}</p>
+<span class="tag ds-cap-label${soon ? ' off' : ''}">${esc(p.status)}${p.version ? ` · ${esc(p.version)}` : ''}</span><p class="line">${esc(p.line)}</p><p>${esc(p.pitch)}</p>${statsLine(stats)}
 ${get}
 ${soon ? `<p class="more"><a href="${issue('interest', `Tell me when ${p.name} is ready`)}">Ask to be told when it is ready</a></p>` : ''}
 </section>
@@ -160,11 +162,12 @@ ${p.licence ? `<section class="story">${heading('Licence')}<p>${esc(p.licence)}<
 <section class="cta card card-fx">${icon(soon ? 'schedule' : 'download')}<h2 class="ds-h1-section split">${soon ? 'Want it when it lands?' : 'Ready to try it?'}</h2>${soon ? `<div class="row"><a class="btn primary" href="${issue('interest', `Tell me when ${p.name} is ready`)}">Register interest</a></div>` : get}</section>`);
 }
 
-export function build() {
+export async function build() {
+  const stats = await fetchStats(PRODUCTS);
   rmSync(OUT, { recursive: true, force: true });
   const write = (dir, html) => { mkdirSync(`${OUT}/${dir}`, { recursive: true }); writeFileSync(`${OUT}/${dir}index.html`, html); };
-  write('', home());
-  for (const p of PRODUCTS) write(`${p.slug}/`, product(p));
+  write('', home(stats));
+  for (const p of PRODUCTS) write(`${p.slug}/`, product(p, stats[p.slug]));
   write('licence/', page(`Licence: ${SITE.name}`, 'The terms for the apps on this site.', '../', `<section><h1 class="ds-h1-section">Licence</h1><pre class="wrap">${esc(readFileSync('LICENSE', 'utf8'))}</pre></section>`));
   // Asked for by the Chrome Web Store. The same words as docs/privacy-extension.md in Haul's own repository.
   write('haul/privacy/', page('Privacy: Haul capture', 'What the Haul capture browser extension reads and where it goes.', '../../', `<section><h1 class="ds-h1-section">Privacy: Haul capture</h1>
@@ -193,4 +196,4 @@ export function build() {
   writeFileSync(`${OUT}/.nojekyll`, '');
 }
 
-if (process.argv[1]?.endsWith('build.mjs')) build();
+if (process.argv[1]?.endsWith('build.mjs')) await build();

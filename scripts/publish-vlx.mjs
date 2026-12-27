@@ -107,7 +107,9 @@ const versions = {
 for (const [file, found] of Object.entries(versions)) if (found !== version) stop(`${file} of VLX says ${found}, not ${version}.`);
 const changes = readFileSync(path.join(vlx, 'CHANGELOG.md'), 'utf8').split(/^## /m).find((part) => part.split(/\s/)[0] === version);
 if (!changes) stop(`CHANGELOG.md of VLX has no entry for ${version}.`);
-const moved = movePage(readFileSync(PAGE, 'utf8'), version);
+// The page says how many commits made this version. A shallow clone would count too few.
+if (ask('git', ['rev-parse', '--is-shallow-repository'], vlx) !== 'false') stop('VLX is a shallow clone, so its commits cannot be counted. Run git fetch --unshallow there.');
+const moved = movePage(readFileSync(PAGE, 'utf8'), version, Number(ask('git', ['rev-list', '--count', 'HEAD'], vlx)));
 if (!isNewer(version, moved.old)) stop(`${version} is not newer than ${moved.old}, which is on the page.`);
 if (!existsSync(key)) stop(`The signing key is not at ${key}. Do not make a new one: installed copies accept only the old one.`);
 const publicKey = readFileSync(path.join(vlx, 'src-tauri', 'update.pub'), 'utf8');

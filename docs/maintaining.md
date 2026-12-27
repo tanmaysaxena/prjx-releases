@@ -8,9 +8,23 @@ Every page comes from `site/products.mjs`. `npm run check` builds into `dist/` a
 1. Build the installers in the app's own repo (Haul: its `installers` workflow runs on each version tag).
 2. Haul notices: `node scripts/notices.mjs <path to Haul> THIRD_PARTY_NOTICES.txt` from a checkout of that tag.
 3. `gh release create <app>-v<version>` here with the installers and notices attached.
-4. Update the version and file names in `site/products.mjs`, then push.
+4. Update the version and file names in `site/products.mjs`, and `commits` below the version: `at` is the version, `count` is what
+   `git rev-list --count <tag>` prints in the app's own repo (a full clone). Then push. A count whose `at` is not the version is not shown,
+   and `npm test` fails.
+
+The developer tools have the same line. Camo's tags hold one commit without history: count at the commit that the tag's message names.
 
 A platform with no entry in `downloads` shows a switched-off "Coming soon" button.
+
+## Dates, downloads and iterations
+
+`site/stats.mjs` makes the small line on each card and product page. While the site is built it asks GitHub when the version on the page was
+released and how often its installers were downloaded, all platforms together. Older versions, checksums, notices and blockmaps do not count,
+and nothing is shown up to 10. The iterations are `commits` in `site/products.mjs`: only the number is public. Without GitHub's answer the
+site is built all the same, without what is missing.
+
+`pages.yml` builds once a day to keep the counts fresh. GitHub switches such a schedule off after 60 days without activity in the
+repository; the Actions page has a button to switch it on again.
 
 ## A new version of VLX
 
@@ -32,7 +46,7 @@ throwaway copy of its last commit, with the engine of the `vlx-engine-1` release
 3. Run it with `--dry-run`. Nothing is published, and this repository stays as it was. The result is in `<drive>:\.scratch\vlx-public`.
 4. Try the edition there once with a test identity (`pnpm tauri build --no-bundle --config <file>` in `app`), so that an installed VLX is left alone.
 5. Run it without `--dry-run`, on `main`. It builds anew, makes the release, downloads the installer again to compare it, and only then
-   pushes the page and the feed (`site/vlx/update/latest.json`) in one commit. Rust tests and corpus rows that fail, as they do on
+   pushes the page, with VLX's number of commits, and the feed (`site/vlx/update/latest.json`) in one commit. Rust tests and corpus rows that fail, as they do on
    a busy disk, are run again alone, and it stops if one still fails: look for `FAILED AT FIRST` in what it prints. If it stops after the release, also at the push, it says what to do.
 6. If the old version has a security flaw, say so in the first line of its release notes.
 

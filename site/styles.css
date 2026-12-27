@@ -43,6 +43,9 @@ html { scroll-padding-top: var(--strip); }
   .hero { padding-top: 40px; max-width: 760px; }
   .hero.center { margin: 0 auto 40px; text-align: center; }
   .intro { font-size: 12px; line-height: 18px; color: var(--color-content-secondary); }
+  /* When, how often, how many: one quiet line that wraps between its facts. */
+  .stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 14px; margin: 12px 0 0; font-size: var(--text-body-sm); line-height: 1.5; color: var(--color-content-tertiary); }
+  .stats span { white-space: nowrap; }
   .line { font-size: var(--text-h2-card); line-height: var(--text-h2-card--line-height); color: var(--color-content-primary); }
   .tag { display: inline-block; margin-bottom: 16px; padding: 2px 10px; border-radius: var(--radius-pill); border: 1px solid var(--color-action-primary); color: var(--color-action-primary); }
   .tag.off { border-color: var(--color-stroke-hard); color: var(--color-content-secondary); }
@@ -139,6 +142,7 @@ html { scroll-padding-top: var(--strip); }
     .card { padding: 14px; overflow-wrap: anywhere; }
     .cards h3 { font-size: var(--text-body-md); line-height: var(--text-body-md--line-height); }
     .cards p, .cards .steps { font-size: var(--text-body-sm); line-height: var(--text-body-sm--line-height); }
+    .cards .stats { line-height: 1.5; }
     .cards .tag { padding: 2px 8px; font-size: var(--text-cap-micro); }
     .cards .icon { width: 36px; height: 36px; margin-bottom: 10px; }
     .cards .icon svg { width: 20px; height: 20px; }

@@ -6,7 +6,7 @@ import { build } from '../site/build.mjs';
 import { PRODUCTS } from '../site/products.mjs';
 import { FEED } from './vlx-feed.mjs';
 
-build();
+await build();
 const pages = ['', 'licence/', ...PRODUCTS.map((p) => `${p.slug}/`)];
 for (const dir of pages) {
   const html = readFileSync(`dist/${dir}index.html`, 'utf8');
