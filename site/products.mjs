@@ -119,7 +119,7 @@ export const PRODUCTS = [
     pitch: 'An audio studio for solo storytellers, adult fiction included. Add pictures and it becomes a video.',
     hero: { src: 'sm-editor.png', alt: 'Story Maker’s timeline with voice, music, rain and thunder for a sample story', size: [1440, 450], note: 'Story Maker’s own screens, with a made-up story and test voices.' },
     show: [
-      { eyebrow: 'Voices', title: 'Play the whole cast yourself', text: 'Pick a recorded line and change who is speaking.', points: ['Female or male, young to older, smooth to gravelly', 'Put the voice anywhere around the listener, or walk it past'], img: 'sm-voice-close.png', alt: 'Story Maker’s voice controls for a sample line', size: [670, 656] },
+      { eyebrow: 'Voices', title: 'Play the whole cast yourself', text: 'Pick a recorded line and change who is speaking.', points: ['Female or male, young to older, smooth to gravelly', 'Or move your voice towards a short reference clip: pitch, tone, breath and gravel'], img: 'sm-voice-close.png', alt: 'Story Maker’s voice controls for a sample line', size: [670, 656] },
       { eyebrow: 'Sounds', title: 'Rain, thunder, doors: ready to drop in', text: 'Browse by category, listen, then add to the timeline.', points: ['1,696 CC0 sounds in the public edition', 'Bring your own folders too'], img: 'sm-sounds-close.png', alt: 'Story Maker’s weather sounds beside the timeline', size: [720, 656] },
       { eyebrow: 'Projects', title: 'Seasons and episodes, kept in order', text: 'Each project lives in a folder you choose, sounds included.', points: ['See each episode’s length and tracks at a glance', 'No account and no cloud'], img: 'sm-projects-close.png', alt: 'Story Maker’s episode list for a sample project', size: [1440, 300] },
     ],
@@ -127,7 +127,7 @@ export const PRODUCTS = [
       ['Put the listener inside the scene', 'Place a voice anywhere around their head, or walk it past mid-sentence.', 'surround_sound'],
       ['Make a line sound far off', 'Muffle it, put it on the phone or under water, add echo.', 'headphones'],
       ['Play every character yourself', 'One click to reshape your voice. No AI.', 'record_voice_over'],
-      ['Sounds ready to hand', 'A built-in library, plus your own folders.', 'library_music'],
+      ['Sounds ready to hand', 'A built-in library, six themed packs and your own folders.', 'library_music'],
       ['Give it something to look at', 'Lay pictures and video under the story and preview as you go.', 'image'],
       ['Finish properly', 'Unlimited tracks, punch-in recording, teleprompter, levelled MP3, WAV and video.', 'verified'],
     ],
