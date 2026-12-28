@@ -17,9 +17,15 @@ export function marketplace(catalogue) {
   const index = catalogue.packs.map((p) => card(
     `<img src="${esc(p.art)}" alt="" width="600" height="300"><h3 class="ds-h2-card">${esc(p.title)}</h3><p>${p.sounds.length} sounds · ${size(p.zip.bytes)}</p>`, `#${esc(p.id)}`)).join('');
 
+  // A catalogue this page does not understand stops the build.
+  const known = (value, what) => {
+    if (value === undefined) throw new Error(`The catalogue has an unknown ${what}.`);
+    return value;
+  };
+
   const sound = (id) => {
     const s = sounds.get(id);
-    return `<li><span class="name">${esc(s.title)}</span><small>${KINDS[s.type]} · ${Math.round(s.seconds)} s</small><audio controls preload="none" src="${esc(s.preview)}" aria-label="Preview of ${esc(s.title)}"></audio></li>`;
+    return `<li><span class="name">${esc(s.title)}</span><small>${known(KINDS[s.type], `sound type "${s.type}"`)} · ${Math.round(s.seconds)} s</small><audio controls preload="none" src="${esc(s.preview)}" aria-label="Preview of ${esc(s.title)}"></audio></li>`;
   };
 
   const packs = catalogue.packs.map((p) => `<section class="pack" id="${esc(p.id)}">
@@ -28,7 +34,7 @@ ${heading(p.title)}
 <p class="why">${esc(p.blurb)}</p>
 <p class="facts">${p.sounds.length} sounds · ${size(p.zip.bytes)} · Licence: ${esc(p.licence)}</p>
 <div class="row"><a class="btn primary" href="${esc(p.zip.url)}" aria-label="Download .zip of ${esc(p.title)}">Download .zip</a></div>
-${p.transitions.length ? `<p class="styles">Transition styles: ${p.transitions.map((t) => esc(styles.get(t))).join(', ')}</p>` : ''}
+${p.transitions.length ? `<p class="styles">Transition styles: ${p.transitions.map((t) => esc(known(styles.get(t), `transition "${t}"`))).join(', ')}</p>` : ''}
 <ul class="sounds">${p.sounds.map(sound).join('')}</ul>
 </section>`).join('\n');
 

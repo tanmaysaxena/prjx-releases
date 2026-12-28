@@ -65,8 +65,8 @@ opened. A listing only shows headlines: it cannot add downloads. Keep `engine/fe
 and `previews/` that `pnpm pack:build` writes in Story Maker's repository. Replace all four together, without the zips; those are attached
 to releases here. Story Maker reads the same catalogue. Without it the site is built without the page and the link to it.
 
-A catalogue built with `--local` is for trying the page only: its zip links lead nowhere once published. `npm run check` says so, and
-`npm run check -- --online` fails on it.
+A catalogue built with `--local` is for trying the page only: its zip links lead nowhere once published. `npm run check` says so here, and
+fails on it in CI and with `-- --online`.
 
 ## Public editions
 

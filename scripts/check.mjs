@@ -10,7 +10,8 @@ import { FEED } from './vlx-feed.mjs';
 await build();
 const pages = ['', 'licence/', ...PRODUCTS.map((p) => `${p.slug}/`), ...(hasMarketplace() ? ['story-maker/marketplace/'] : [])];
 const packs = hasMarketplace() ? JSON.parse(readFileSync(`${DATA}/catalogue.json`, 'utf8')).packs : [];
-// A catalogue built with --local points at zips that are not on the site.
+for (const { id, zip } of packs) assert.match(zip.url, /^(https:\/\/|zips\/[\w.-]+\.zip$)/, `${id}: bad zip address`);
+// A catalogue built with --local points at zips that are not on the site. That may be tried here, never published.
 const local = packs.filter((p) => !p.zip.url.startsWith('https://'));
 for (const dir of pages) {
   const html = readFileSync(`dist/${dir}index.html`, 'utf8');
@@ -40,6 +41,7 @@ if (existsSync(FEED)) {
   assert.equal(index.url, vlx.downloads.windows.url, 'the update feed of VLX and its page name different installers');
   assert.deepEqual(readFileSync(FEED.replace('site/', 'dist/')), readFileSync(FEED), 'the update feed of VLX is not on the site as it was signed');
 }
+if (process.env.CI) assert.equal(local.length, 0, 'the marketplace links to local zips: build the catalogue without --local');
 if (local.length) console.warn(`NOT READY TO PUBLISH: ${local.length} packs point at local zips. Build the catalogue without --local.`);
 if (process.argv.includes('--online')) {
   assert.equal(local.length, 0, 'the marketplace links to zips that are not published');
