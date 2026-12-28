@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { hasMarketplace, writeMarketplace } from './marketplace.mjs';
 import { PRODUCTS, SITE } from './products.mjs';
 import { fetchStats, statsLine } from './stats.mjs';
 
@@ -63,7 +64,7 @@ ${platforms(p).map(([key, name]) => `<dialog class="guide" id="guide-${key}" ari
 // Changes whenever the look or the movement does.
 const VERSION = createHash('sha1').update(readFileSync('site/styles.css')).update(readFileSync('site/motion.js')).digest('hex').slice(0, 8);
 
-const page = (title, description, root, body) => `<!doctype html>
+export const page = (title, description, root, body) => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -96,12 +97,12 @@ const icon = (name) => {
 };
 
 /** Every card on the site: Camo's raised surface, grain, pointer light and light sweep. */
-const card = (inside, href) => {
+export const card = (inside, href) => {
   const tag = href ? 'a' : 'div';
   return `<li><${tag} class="card card-fx light-sweep-host"${href ? ` href="${href}"` : ''}>${inside}<span class="light-sweep" aria-hidden="true"></span></${tag}></li>`;
 };
 
-const heading = (text) => `<h2 class="ds-h1-section heading split">${esc(text)}</h2>`;
+export const heading = (text) => `<h2 class="ds-h1-section heading split">${esc(text)}</h2>`;
 
 const cards = (kind, root, stats) => `<ul class="cards">${PRODUCTS.filter((p) => p.kind === kind).map((p) => card(
   `${icon(p.icon)}<h3 class="ds-h2-card">${esc(p.name)}</h3><span class="tag ds-cap-label${p.status === 'Coming soon' ? ' off' : ''}">${esc(p.status)}</span><p>${esc(p.line)}</p>${statsLine(stats[p.slug])}`, `${root}${p.slug}/`)).join('')}</ul>`;
@@ -149,6 +150,7 @@ export function product(p, stats = {}) {
 <h1 class="ds-display-hero split">${esc(p.name)}</h1>
 <span class="tag ds-cap-label${soon ? ' off' : ''}">${esc(p.status)}${p.version ? ` · ${esc(p.version)}` : ''}</span><p class="line">${esc(p.line)}</p><p>${esc(p.pitch)}</p>${statsLine(stats)}
 ${get}
+${p.market && hasMarketplace() ? `<p class="allow"><a href="${esc(p.market.url)}">${esc(p.market.label)}</a></p>` : ''}
 ${soon ? `<p class="more"><a href="${issue('interest', `Tell me when ${p.name} is ready`)}">Ask to be told when it is ready</a></p>` : ''}
 </section>
 ${stage(p)}
@@ -168,6 +170,7 @@ export async function build() {
   const write = (dir, html) => { mkdirSync(`${OUT}/${dir}`, { recursive: true }); writeFileSync(`${OUT}/${dir}index.html`, html); };
   write('', home(stats));
   for (const p of PRODUCTS) write(`${p.slug}/`, product(p, stats[p.slug]));
+  writeMarketplace(OUT);
   write('licence/', page(`Licence: ${SITE.name}`, 'The terms for the apps on this site.', '../', `<section><h1 class="ds-h1-section">Licence</h1><pre class="wrap">${esc(readFileSync('LICENSE', 'utf8'))}</pre></section>`));
   // Asked for by the Chrome Web Store. The same words as docs/privacy-extension.md in Haul's own repository.
   write('haul/privacy/', page('Privacy: Haul capture', 'What the Haul capture browser extension reads and where it goes.', '../../', `<section><h1 class="ds-h1-section">Privacy: Haul capture</h1>

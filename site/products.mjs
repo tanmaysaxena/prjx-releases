@@ -136,6 +136,8 @@ export const PRODUCTS = [
       ['Narrated videos', 'Turn a finished story into a wide, tall or square video.', 'slideshow'],
     ],
     story: 'Built with Electron and React, using FFmpeg for video.',
+    // Shown only when the site is built with the pack catalogue.
+    market: { label: 'Sound packs in the Marketplace', url: 'marketplace/' },
     downloads: {
       windows: { url: asset(STORY, 'Story-Maker-0.10.0-win.exe'), note: 'Windows 10 or 11, 64-bit' },
     },
