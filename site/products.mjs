@@ -113,7 +113,7 @@ export const PRODUCTS = [
     name: 'Story Maker',
     kind: 'app',
     version: '0.14.0',
-    commits: { at: '0.10.0', count: 58 },
+    commits: { at: '0.14.0', count: 91 },
     status: 'Early release',
     line: 'Stories people hear with their eyes closed.',
     pitch: 'An audio studio for solo storytellers, adult fiction included. Add pictures and it becomes a video.',
