@@ -26,6 +26,13 @@ site is built all the same, without what is missing.
 `pages.yml` builds once a day to keep the counts fresh. GitHub switches such a schedule off after 60 days without activity in the
 repository; the Actions page has a button to switch it on again.
 
+## A new version of Story Maker
+
+Commit the version and its `CHANGELOG.md` entry in the app's repo, then here:
+`node scripts/publish-story.mjs <version> --dry-run`, and without `--dry-run` to publish. It builds the public edition
+(CC0 sounds only), releases it, moves the download page and writes `site/story-maker/update/latest.yml`, which
+installed public copies read. Your own copy is separate: `pnpm update:mine` in the app's repo.
+
 ## A new version of VLX
 
 `node scripts/publish-vlx.mjs <path to VLX> <version> --soft|--hard --notes "One sentence for the user." [--dry-run]` builds VLX from a
@@ -63,7 +70,7 @@ opened. A listing only shows headlines: it cannot add downloads. Keep `engine/fe
 
 `site/marketplace.mjs` makes `story-maker/marketplace/` from `site/story-maker/marketplace/`: the `catalogue.json`, `covers/`, `banners/`
 and `previews/` that `pnpm pack:build` writes in Story Maker's repository. Replace all four together, without the zips; those are attached
-to releases here. Story Maker reads the same catalogue. Without it the site is built without the page and the link to it.
+to releases here. `pnpm pack:publish` there does all of it. Story Maker reads the same catalogue. Without it the site is built without the page and the link to it.
 
 A catalogue built with `--local` is for trying the page only: its zip links lead nowhere once published. `npm run check` says so here, and
 fails on it in CI and with `-- --online`.

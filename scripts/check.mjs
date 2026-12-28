@@ -43,6 +43,15 @@ if (existsSync(FEED)) {
 }
 if (process.env.CI) assert.equal(local.length, 0, 'the marketplace links to local zips: build the catalogue without --local');
 if (local.length) console.warn(`NOT READY TO PUBLISH: ${local.length} packs point at local zips. Build the catalogue without --local.`);
+// Whoever downloads Story Maker and whoever is updated get the same file.
+const STORY_LIST = 'site/story-maker/update/latest.yml';
+if (existsSync(STORY_LIST)) {
+  const list = readFileSync(STORY_LIST, 'utf8');
+  const story = PRODUCTS.find((p) => p.slug === 'story-maker');
+  assert.match(list, new RegExp(`^version: ${story.version.replaceAll('.', '\\.')}$`, 'm'), 'the update list of Story Maker and its page name different versions');
+  assert.ok(list.includes(story.downloads.windows.url), 'the update list of Story Maker and its page name different installers');
+  assert.equal(readFileSync(STORY_LIST.replace('site/', 'dist/'), 'utf8'), list, 'the update list of Story Maker is not on the site');
+}
 if (process.argv.includes('--online')) {
   assert.equal(local.length, 0, 'the marketplace links to zips that are not published');
   for (const { zip } of packs) {

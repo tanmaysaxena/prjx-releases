@@ -4,6 +4,7 @@
 //   1. Only sounds whose own record says CC0 are copied. Anything unverified, or licensed for use but not for
 //      sharing inside a tool, is left out.
 //   2. The walkthrough runs on shepherd-x (MIT) in place of Shepherd.js (AGPL-3.0).
+//   3. It says it is the public edition, so it updates from the download site and not from the owner's own folder.
 // Nothing else changes.
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -60,6 +61,8 @@ change('src/web/styles.css', '.shepherd-', '.sx-');
 change('src/web/editor/Editor.tsx', '.shepherd-element', '.sx-element');
 const manifest = JSON.parse(readFileSync(join(target, 'package.json'), 'utf8'));
 delete manifest.dependencies['shepherd.js'];
+// Rule 3.
+manifest.storyEdition = 'public';
 manifest.dependencies['shepherd-x'] = 'github:tanmaysaxena/shepherd-x#v1.0.0';
 writeFileSync(join(target, 'package.json'), `${JSON.stringify(manifest, null, 2)}\n`);
 

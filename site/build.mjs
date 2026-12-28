@@ -196,6 +196,8 @@ export async function build() {
   cpSync('site/haul', `${OUT}/haul`, { recursive: true });
   // The signed file that installed copies of VLX read. scripts/publish-vlx.mjs writes it; there is none before the first such release.
   if (existsSync('site/vlx')) cpSync('site/vlx', `${OUT}/vlx`, { recursive: true });
+  // The list installed public copies of Story Maker read; none before scripts/publish-story.mjs has run once.
+  if (existsSync('site/story-maker/update')) cpSync('site/story-maker/update', `${OUT}/story-maker/update`, { recursive: true });
   writeFileSync(`${OUT}/.nojekyll`, '');
 }
 
