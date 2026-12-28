@@ -82,6 +82,7 @@ export const PRODUCTS = [
     features: [
       ['Just watch', 'Open with a button, a drag or a double-click. Files, folders and playlists.', 'play_circle'],
       ['Paste a link', 'Web video, streams, cameras and channel lists.', 'link'],
+      ['Whole playlists', 'Paste the link of a playlist, a channel or a podcast, and play what is in it. No sign-in, so nothing private.', 'playlist_play'],
       ['Play the heavy stuff', '4K AV1 and H.264, on your graphics card where it can decode them.', 'hd'],
       ['Save a copy your way', 'The whole film or a section, without loss or as MP4, MKV, WebM or music.', 'transform'],
       ['Find missing subtitles', 'Search OpenSubtitles from the player, with your own free key.', 'subtitles'],
@@ -89,6 +90,7 @@ export const PRODUCTS = [
       ['Pick up where you left off', 'A film you had not finished offers to continue where you stopped.', 'restore'],
       ['Make it fit', 'Speed, sync, equaliser, subtitle style and picture in one panel.', 'tune'],
       ['Send it to the TV', 'Cast to Apple TV, Chromecast and DLNA.', 'cast'],
+      ['Add plugins', 'Scripts and picture effects made for mpv. Each is off until you turn it on.', 'extension'],
       ['Updates itself', 'A new version is downloaded quietly and installed when you close VLX. You can switch it off.', 'system_update'],
       ['Keep it private', 'No accounts and no telemetry.', 'lock'],
     ],
