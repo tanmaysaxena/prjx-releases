@@ -117,6 +117,18 @@ html { scroll-padding-top: var(--strip); }
   .feature ul { list-style: disc; padding-left: 20px; margin: 0; color: var(--color-content-secondary); }
   .eyebrow { display: block; margin-bottom: 8px; color: var(--color-action-primary); }
 
+  /* The sound packs: a banner heads each, and its sounds sit in as many columns as fit. */
+  .packs img { display: block; width: 100%; height: auto; margin-bottom: 16px; border-radius: var(--radius-sm); }
+  .banner { display: block; width: 100%; height: auto; margin-bottom: 28px; border-radius: var(--radius-card); }
+  .pack > .row, .facts, .styles { justify-content: center; text-align: center; }
+  .pack .heading { margin-bottom: 12px; }
+  .pack > .why { margin: 0 auto 12px; }
+  .sounds { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 10px; }
+  .sounds li { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 14px; border: 1px solid var(--color-stroke-subtle); border-radius: var(--radius-sm); }
+  .sounds .name { font-weight: 600; }
+  .sounds small { color: var(--color-content-tertiary); }
+  .sounds audio { width: 100%; margin-top: auto; }
+
   pre { overflow-x: auto; margin: 16px 0; padding: 16px; text-align: left; background: var(--color-surface-secondary-inv); border: 1px solid var(--color-stroke-subtle); border-radius: var(--radius-sm); }
   pre.wrap { white-space: pre-wrap; }
   .notes { list-style: disc; padding-left: 20px; color: var(--color-content-secondary); }

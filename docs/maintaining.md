@@ -59,6 +59,15 @@ To withdraw a version, publish a newer one.
 `region`, `about` and the https `url` of an RSS or Atom feed. Push an edit and Haul shows it next time the marketplace is
 opened. A listing only shows headlines: it cannot add downloads. Keep `engine/feeds.json` in the app as the offline copy.
 
+## Story Maker's sound packs
+
+`site/marketplace.mjs` makes `story-maker/marketplace/` from `site/story-maker/marketplace/`: the `catalogue.json`, `covers/`, `banners/`
+and `previews/` that `pnpm pack:build` writes in Story Maker's repository. Replace all four together, without the zips; those are attached
+to releases here. Story Maker reads the same catalogue. Without it the site is built without the page and the link to it.
+
+A catalogue built with `--local` is for trying the page only: its zip links lead nowhere once published. `npm run check` says so, and
+`npm run check -- --online` fails on it.
+
 ## Public editions
 
 A public installer may leave out content that cannot be shared (for example uncleared sounds). That is done by
