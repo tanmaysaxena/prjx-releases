@@ -12,7 +12,7 @@ export const SITE = {
 /** A file in this repo's own releases. */
 const asset = (tag, file) => `https://github.com/${SITE.repo}/releases/download/${tag}/${file}`;
 const HAUL = 'haul-v0.30.0';
-const STORY = 'story-maker-v0.14.0';
+const STORY = 'story-maker-v0.15.1';
 const VLX = 'vlx-v0.4.1';
 
 export const PRODUCTS = [
@@ -112,7 +112,7 @@ export const PRODUCTS = [
     icon: 'record_voice_over',
     name: 'Story Maker',
     kind: 'app',
-    version: '0.14.0',
+    version: '0.15.1',
     commits: { at: '0.14.0', count: 91 },
     status: 'Early release',
     line: 'Stories people hear with their eyes closed.',
@@ -139,7 +139,7 @@ export const PRODUCTS = [
     // Shown only when the site is built with the pack catalogue.
     market: { label: 'Sound packs in the Marketplace', url: 'marketplace/' },
     downloads: {
-      windows: { url: asset(STORY, 'Story-Maker-0.14.0-win.exe'), note: 'Windows 10 or 11, 64-bit' },
+      windows: { url: asset(STORY, 'Story-Maker-0.15.1-win.exe'), note: 'Windows 10 or 11, 64-bit' },
     },
     more: [{ label: 'Third-party notices', url: asset(STORY, 'story-THIRD_PARTY_NOTICES.txt') }],
   },
