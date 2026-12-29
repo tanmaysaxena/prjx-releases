@@ -30,6 +30,9 @@ if (!dry) {
   run('git', ['pull', '-q', '--ff-only', 'origin', 'main']);
 }
 
+// The app's checks run here, not on GitHub Actions: nothing is built for the public unless they pass.
+shell('pnpm check', app);
+
 rmSync(scratch, { recursive: true, force: true });
 mkdirSync(scratch, { recursive: true });
 shell(`node editions/story-maker.mjs "${app}" "${edition}"`, site);
