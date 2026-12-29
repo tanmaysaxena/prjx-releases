@@ -11,6 +11,12 @@ product, as GitHub renders them: an app's from here (tagged `<app>-v<version>`),
 visitor. Edited notes, or a new tool release, show at the next build (a push, or the daily one). A product whose releases
 cannot be read has no button until the next build.
 
+## A release is not done until the public copy has it
+
+`npm run behind` compares each app's newest `v` tag with what its page offers and what its live update list names, and fails
+if either is behind or there is no list. Run it at the end of every release. Story Maker sat at 0.10.0 here, without
+updating, while 0.13.1 was out: nothing was looking.
+
 ## A new version of an app
 
 1. Build the installers in the app's own repo (Haul: its `installers` workflow runs on each version tag).
