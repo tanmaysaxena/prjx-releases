@@ -63,16 +63,26 @@ for (const link of document.querySelectorAll('[data-install]')) {
   link.addEventListener('click', () => document.getElementById(`guide-${link.dataset.install}`)?.showModal());
 }
 
-// A Changelog button opens its window; a press outside the window closes it, as Close and Escape do.
+// A Changelog button opens its bottom sheet. A press beside the card closes it, as the Close pill and Escape do.
 for (const button of document.querySelectorAll('[data-log]')) {
   button.addEventListener('click', () => document.getElementById(`log-${button.dataset.log}`)?.showModal());
 }
 for (const dialog of document.querySelectorAll('dialog.changes')) {
   dialog.addEventListener('click', (e) => {
-    const box = dialog.getBoundingClientRect();
-    const inside = e.clientX >= box.left && e.clientX <= box.right && e.clientY >= box.top && e.clientY <= box.bottom;
-    if (e.target === dialog && !inside) dialog.close();
+    if (e.target === dialog || e.target.matches('.changes-scrim, .changes-panel, .changes-panel form')) dialog.close();
   });
+  // One fold open at a time (the shared name does it; this also covers a browser that does not know it), and the open
+  // one wears Camo's accent.
+  const folds = dialog.querySelectorAll('details');
+  for (const fold of folds) {
+    fold.addEventListener('toggle', () => {
+      fold.classList.toggle('accordion-open-glass', fold.open);
+      if (!fold.open) return;
+      for (const other of folds) if (other !== fold) other.open = false;
+      // A long fold closing above would carry this one out of sight.
+      fold.querySelector('summary').scrollIntoView({ block: 'nearest' });
+    });
+  }
 }
 
 // A film plays only while it can be seen, and stays on its still where less motion is asked for.

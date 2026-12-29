@@ -50,8 +50,9 @@ test('a product page has the button beside both sets of downloads, and one windo
   const html = product(haul, {}, versions);
   assert.equal(count(html, 'data-log="haul"'), 2);
   assert.equal(count(html, 'id="log-haul"'), 1);
-  assert.match(html, /<details open><summary>0\.2\.0 · <time datetime="2026-12-02">2 Dec 2026<\/time><\/summary>/);
-  assert.match(html, /<details><summary>0\.1\.0/);
+  assert.match(html, /<details name="log-haul" class="accordion-open-glass" open><summary>0\.2\.0 · <time datetime="2026-12-02">2 Dec 2026<\/time><\/summary>/);
+  assert.match(html, /<details name="log-haul"><summary>0\.1\.0/);
+  assert.match(html, /class="scrim-modal changes-scrim".*class="control-glass ds-ui-accent-md ds-sheet-close".*class="surface-glass ds-sheet-inset ds-sheet-auto changes-card"/s);
 });
 
 test('a home card with versions keeps its link and gets a button outside it', () => {

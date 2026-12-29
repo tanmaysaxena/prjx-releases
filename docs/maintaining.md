@@ -5,7 +5,8 @@ Every page comes from `site/products.mjs`. `npm run check` builds into `dist/` a
 
 ## Changelogs
 
-Each card and product page has a **Changelog** button. The window holds the notes of the newest 40 GitHub releases of that
+Each card and product page has a **Changelog** button. It opens Camo's bottom sheet (scrim, floating Close pill, glass
+card, one open version at a time; the page behind does not scroll), which holds the notes of the newest 40 GitHub releases of that
 product, as GitHub renders them: an app's from here (tagged `<app>-v<version>`), a tool's from its own repo (`v<version>`).
 `site/changelog.mjs` reads them while the site is built, so **the release notes are public text**: write them for a
 visitor. Edited notes, or a new tool release, show at the next build (a push, or the daily one). A product whose releases

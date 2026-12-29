@@ -82,15 +82,41 @@ html { scroll-padding-top: var(--strip); }
   .guide .btn { width: 100%; cursor: pointer; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-  /* The changelog: a plain link that opens a window, which scrolls inside itself. */
+  /* The changelog's button. */
   .log { position: relative; z-index: 2; min-height: 44px; min-width: 44px; padding: 0 12px; font: inherit; font-size: var(--text-body-sm); font-weight: 600; color: var(--color-action-primary); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   .log-line { margin: 0; }
-  .changes { width: min(620px, calc(100vw - 24px)); max-height: 85vh; max-height: 85dvh; overflow-y: auto; overscroll-behavior: contain; margin: auto; padding: 0 18px 18px; text-align: left; overflow-wrap: anywhere; border: 1px solid var(--color-action-primary); border-radius: var(--radius-lg); background: var(--color-surface-primary); color: var(--color-content-primary); }
-  .changes::backdrop { background: var(--color-surface-glass); backdrop-filter: blur(8px); }
-  .changes form { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; background: var(--color-surface-primary); }
-  .changes form h2 { margin: 0; }
-  .changes form .btn { flex: none; cursor: pointer; }
-  .changes details { border-top: 1px solid var(--color-stroke-subtle); }
+
+  /* The changelog's bottom sheet. Scrim, glass card, Close pill and open fold are Camo's classes (camo-base.css); this
+     only places them: the pill floating over a card that rises from the bottom, 480px wide where there is room. */
+  html:has(.changes[open]), html:has(.changes[open]) body { overflow: hidden; }
+  html:has(.changes[open]) { scrollbar-gutter: stable; }
+  .changes { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: transparent; color: var(--color-content-primary); }
+  .changes[open] { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+  .changes::backdrop { background: transparent; backdrop-filter: none; }
+  .changes-scrim { position: absolute; inset: 0; touch-action: none; opacity: 0; }
+  .changes-panel { position: relative; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; max-width: 480px; max-height: 100%; min-height: 0; padding: 12px 0 24px; transform: translateY(100%); opacity: 0; }
+  .changes-panel form { display: flex; margin: 0; }
+  .changes .ds-sheet-close { border: 0; cursor: pointer; }
+  .changes-card { box-sizing: border-box; width: 100%; overflow-y: auto; overscroll-behavior: contain; padding-block: 24px 32px; text-align: left; overflow-wrap: anywhere; border: 0 solid color-mix(in srgb, var(--color-stroke-light) 32%, transparent); border-top-width: 1px; border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+  @media (min-width: 768px) { .changes-card { border-width: 1px; border-radius: var(--radius-lg); } }
+  .changes[open] .changes-scrim { opacity: 1; }
+  .changes[open] .changes-panel { transform: none; opacity: 1; }
+  @starting-style {
+    .changes[open] .changes-scrim { opacity: 0; }
+    .changes[open] .changes-panel { transform: translateY(100%); opacity: 0; }
+  }
+  /* Camo's sheet timing: the scrim leads in and leaves last, the card follows it by the stagger. */
+  @media (prefers-reduced-motion: no-preference) {
+    .changes { transition: display var(--motion-duration-scrim) allow-discrete, overlay var(--motion-duration-scrim) allow-discrete; }
+    .changes-scrim { transition: opacity var(--motion-duration-scrim) var(--motion-easing-standard) var(--motion-delay-sheet-stagger); }
+    .changes[open] .changes-scrim { transition-delay: 0s; }
+    .changes-panel { transition: transform var(--motion-duration-sheet) var(--motion-easing-standard), opacity var(--motion-duration-sheet) var(--motion-easing-standard); }
+    .changes[open] .changes-panel { transition-delay: var(--motion-delay-sheet-stagger); }
+  }
+  .changes h2 { margin: 0 0 16px; text-align: center; }
+  .changes details { margin-bottom: 8px; padding: 0 12px; border: 1px solid var(--color-stroke-subtle); border-radius: var(--radius-sm); }
+  .changes details.accordion-open-glass { border-color: transparent; }
+  /* A list item keeps the fold arrow; the padding makes the 44 px tap target. */
   .changes summary { padding: 11px 0; font-weight: 700; line-height: 22px; cursor: pointer; }
   .changes .note { padding-bottom: 8px; font-size: var(--text-body-sm); line-height: var(--text-body-sm--line-height); }
   .changes .note :is(h1, h2, h3, h4) { margin: 12px 0 6px; font-size: var(--text-body-md); line-height: var(--text-body-md--line-height); }

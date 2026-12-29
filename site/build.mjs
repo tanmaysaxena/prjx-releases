@@ -107,9 +107,12 @@ export const heading = (text) => `<h2 class="ds-h1-section heading split">${esc(
 
 const logButton = (p) => `<button class="log" type="button" data-log="${p.slug}" aria-haspopup="dialog">Changelog<span class="sr"> of ${esc(p.name)}</span></button>`;
 
-/** The window behind a Changelog button: one fold for each version, the newest one open. */
-const logDialog = (p, versions) => `<dialog class="changes" id="log-${p.slug}" aria-labelledby="log-${p.slug}-title"><form method="dialog"><h2 class="ds-h2-card" id="log-${p.slug}-title">${esc(p.name)}: changelog</h2><button class="btn primary" autofocus>Close</button></form>${versions.map((v, i) =>
-  `<details${i ? '' : ' open'}><summary>${esc(v.version)} · <time datetime="${v.date}">${day(v.date)}</time></summary><div class="note">${v.html}</div></details>`).join('')}</dialog>`;
+/**
+ * The bottom sheet behind a Changelog button, made of Camo's own pieces (scrim, floating Close pill, glass card): one
+ * fold for each version, the newest one open. Folds of one `name` open one at a time.
+ */
+const logDialog = (p, versions) => `<dialog class="changes" id="log-${p.slug}" aria-labelledby="log-${p.slug}-title"><div class="scrim-modal changes-scrim" aria-hidden="true"></div><div class="changes-panel"><form method="dialog"><button class="control-glass ds-ui-accent-md ds-sheet-close" autofocus>Close</button></form><div class="surface-glass ds-sheet-inset ds-sheet-auto changes-card"><h2 class="ds-h2-card" id="log-${p.slug}-title">${esc(p.name)}: changelog</h2>${versions.map((v, i) =>
+  `<details name="log-${p.slug}"${i ? '' : ' class="accordion-open-glass" open'}><summary>${esc(v.version)} · <time datetime="${v.date}">${day(v.date)}</time></summary><div class="note">${v.html}</div></details>`).join('')}</div></div></dialog>`;
 
 /**
  * A card is one link. A button cannot go inside a link, so a card with a changelog is a box instead: its name is the
