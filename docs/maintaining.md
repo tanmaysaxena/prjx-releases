@@ -3,6 +3,14 @@
 Every page comes from `site/products.mjs`. `npm run check` builds into `dist/` and checks links and buttons;
 `npm run check -- --online` also checks that every download answers. A push to `main` publishes the site.
 
+## Changelogs
+
+Each card and product page has a **Changelog** button. The window holds the notes of the newest 40 GitHub releases of that
+product, as GitHub renders them: an app's from here (tagged `<app>-v<version>`), a tool's from its own repo (`v<version>`).
+`site/changelog.mjs` reads them while the site is built, so **the release notes are public text**: write them for a
+visitor. Edited notes, or a new tool release, show at the next build (a push, or the daily one). A product whose releases
+cannot be read has no button until the next build.
+
 ## A new version of an app
 
 1. Build the installers in the app's own repo (Haul: its `installers` workflow runs on each version tag).

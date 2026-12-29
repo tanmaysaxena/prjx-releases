@@ -33,6 +33,11 @@ for (const p of PRODUCTS.filter((x) => x.kind === 'app' && x.status !== 'Coming 
   const html = readFileSync(`dist/${p.slug}/index.html`, 'utf8');
   for (const key of Object.keys(p.downloads)) assert.ok(html.includes(`id="guide-${key}"`), `${p.slug}: no install steps for ${key}`);
 }
+// Every Changelog button has its window on the same page.
+for (const dir of pages) {
+  const html = readFileSync(`dist/${dir}index.html`, 'utf8');
+  for (const [, slug] of html.matchAll(/data-log="([^"]+)"/g)) assert.ok(html.includes(`id="log-${slug}"`), `${dir || 'home'}: no changelog window for ${slug}`);
+}
 // Whoever downloads VLX and whoever is updated get the same file.
 if (existsSync(FEED)) {
   const index = JSON.parse(JSON.parse(readFileSync(FEED, 'utf8')).index);

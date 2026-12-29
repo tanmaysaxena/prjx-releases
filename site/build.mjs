@@ -3,9 +3,10 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { fetchChangelogs } from './changelog.mjs';
 import { hasMarketplace, writeMarketplace } from './marketplace.mjs';
 import { PRODUCTS, SITE } from './products.mjs';
-import { fetchStats, statsLine } from './stats.mjs';
+import { day, fetchStats, statsLine } from './stats.mjs';
 
 const OUT = 'dist';
 const PLATFORMS = [['windows', 'Windows'], ['mac', 'macOS'], ['linux', 'Linux']];
@@ -97,23 +98,41 @@ const icon = (name) => {
 };
 
 /** Every card on the site: Camo's raised surface, grain, pointer light and light sweep. */
-export const card = (inside, href) => {
+export const card = (inside, href, extra = '') => {
   const tag = href ? 'a' : 'div';
-  return `<li><${tag} class="card card-fx light-sweep-host"${href ? ` href="${href}"` : ''}>${inside}<span class="light-sweep" aria-hidden="true"></span></${tag}></li>`;
+  return `<li><${tag} class="card card-fx light-sweep-host${extra}"${href ? ` href="${href}"` : ''}>${inside}<span class="light-sweep" aria-hidden="true"></span></${tag}></li>`;
 };
 
 export const heading = (text) => `<h2 class="ds-h1-section heading split">${esc(text)}</h2>`;
 
-const cards = (kind, root, stats) => `<ul class="cards">${PRODUCTS.filter((p) => p.kind === kind).map((p) => card(
-  `${icon(p.icon)}<h3 class="ds-h2-card">${esc(p.name)}</h3><span class="tag ds-cap-label${p.status === 'Coming soon' ? ' off' : ''}">${esc(p.status)}</span><p>${esc(p.line)}</p>${statsLine(stats[p.slug])}`, `${root}${p.slug}/`)).join('')}</ul>`;
+const logButton = (p) => `<button class="log" type="button" data-log="${p.slug}" aria-haspopup="dialog">Changelog<span class="sr"> of ${esc(p.name)}</span></button>`;
+
+/** The window behind a Changelog button: one fold for each version, the newest one open. */
+const logDialog = (p, versions) => `<dialog class="changes" id="log-${p.slug}" aria-labelledby="log-${p.slug}-title"><form method="dialog"><h2 class="ds-h2-card" id="log-${p.slug}-title">${esc(p.name)}: changelog</h2><button class="btn primary" autofocus>Close</button></form>${versions.map((v, i) =>
+  `<details${i ? '' : ' open'}><summary>${esc(v.version)} · <time datetime="${v.date}">${day(v.date)}</time></summary><div class="note">${v.html}</div></details>`).join('')}</dialog>`;
+
+/**
+ * A card is one link. A button cannot go inside a link, so a card with a changelog is a box instead: its name is the
+ * link, stretched over the whole card, and the button sits above it.
+ */
+const productCard = (p, root, stats, versions) => {
+  const href = `${root}${p.slug}/`;
+  const log = versions?.length;
+  const name = log ? `<a class="stretch" href="${href}">${esc(p.name)}</a>` : esc(p.name);
+  const inside = `${icon(p.icon)}<h3 class="ds-h2-card">${name}</h3><span class="tag ds-cap-label${p.status === 'Coming soon' ? ' off' : ''}">${esc(p.status)}</span><p>${esc(p.line)}</p>${statsLine(stats[p.slug])}`;
+  return log ? card(`${inside}${logButton(p)}`, '', ' linked') : card(inside, href);
+};
+
+const cards = (kind, root, stats, logs) => `<ul class="cards">${PRODUCTS.filter((p) => p.kind === kind).map((p) => productCard(p, root, stats, logs[p.slug])).join('')}</ul>`;
 
 const pairs = (list, extra = '') => `<ul class="cards${extra}">${list.map(([t, d, i]) => card(`${icon(i)}<h3 class="ds-h2-card">${esc(t)}</h3><p>${esc(d)}</p>`)).join('')}</ul>`;
 
-/** `stats`: what fetchStats returned. */
-export function home(stats = {}) {
+/** `stats`: what fetchStats returned. `logs`: what fetchChangelogs returned. */
+export function home(stats = {}, logs = {}) {
   return page(`${SITE.name}: ${SITE.tagline}`, SITE.intro, './', `<section class="hero center"><h1 class="ds-display-hero split">${esc(SITE.tagline)}</h1><p class="intro">${esc(SITE.intro)}</p></section>
-<section id="apps">${heading('Apps')}${cards('app', './', stats)}</section>
-<section id="tools">${heading('Developer tools')}<p class="why">Skills packages are free forever for individuals and noncommercial use.</p>${cards('tool', './', stats)}</section>`);
+<section id="apps">${heading('Apps')}${cards('app', './', stats, logs)}</section>
+<section id="tools">${heading('Developer tools')}<p class="why">Skills packages are free forever for individuals and noncommercial use.</p>${cards('tool', './', stats, logs)}</section>
+${PRODUCTS.filter((p) => logs[p.slug]?.length).map((p) => logDialog(p, logs[p.slug])).join('')}`);
 }
 
 /** A screenshot in a window frame. It opens full size, which helps on a phone. */
@@ -141,11 +160,12 @@ const rows = (p) => (p.show ?? []).map((s) => `<section class="feature${s.phone 
 ${frame(p.name, s.img, s.alt, s.size, { phone: s.phone, film: s.live })}
 </section>`).join('\n');
 
-export function product(p, stats = {}) {
+export function product(p, stats = {}, versions = []) {
   const soon = p.status === 'Coming soon';
-  const get = p.kind === 'app'
+  const get = (p.kind === 'app'
     ? downloads(p)
-    : `<pre><code>${esc(p.install)}</code></pre><div class="row"><a class="btn primary" href="${esc(p.link.url)}">${esc(p.link.label)}</a></div>`;
+    : `<pre><code>${esc(p.install)}</code></pre><div class="row"><a class="btn primary" href="${esc(p.link.url)}">${esc(p.link.label)}</a></div>`)
+    + (versions.length ? `<p class="log-line">${logButton(p)}</p>` : '');
   return page(`${p.name}: ${p.line}`, p.pitch, '../', `<section class="hero center">
 <h1 class="ds-display-hero split">${esc(p.name)}</h1>
 <span class="tag ds-cap-label${soon ? ' off' : ''}">${esc(p.status)}${p.version ? ` · ${esc(p.version)}` : ''}</span><p class="line">${esc(p.line)}</p><p>${esc(p.pitch)}</p>${statsLine(stats)}
@@ -161,15 +181,16 @@ ${rows(p)}
 <section class="story">${heading('How it is built')}<p class="line lit">${esc(p.story)}</p></section>
 ${p.kind === 'app' && !soon ? installGuide(p) : ''}
 ${p.licence ? `<section class="story">${heading('Licence')}<p>${esc(p.licence)}</p></section>` : ''}
-<section class="cta card card-fx">${icon(soon ? 'schedule' : 'download')}<h2 class="ds-h1-section split">${soon ? 'Want it when it lands?' : 'Ready to try it?'}</h2>${soon ? `<div class="row"><a class="btn primary" href="${issue('interest', `Tell me when ${p.name} is ready`)}">Register interest</a></div>` : get}</section>`);
+<section class="cta card card-fx">${icon(soon ? 'schedule' : 'download')}<h2 class="ds-h1-section split">${soon ? 'Want it when it lands?' : 'Ready to try it?'}</h2>${soon ? `<div class="row"><a class="btn primary" href="${issue('interest', `Tell me when ${p.name} is ready`)}">Register interest</a></div>` : get}</section>
+${versions.length ? logDialog(p, versions) : ''}`);
 }
 
 export async function build() {
-  const stats = await fetchStats(PRODUCTS);
+  const [stats, logs] = await Promise.all([fetchStats(PRODUCTS), fetchChangelogs(PRODUCTS)]);
   rmSync(OUT, { recursive: true, force: true });
   const write = (dir, html) => { mkdirSync(`${OUT}/${dir}`, { recursive: true }); writeFileSync(`${OUT}/${dir}index.html`, html); };
-  write('', home(stats));
-  for (const p of PRODUCTS) write(`${p.slug}/`, product(p, stats[p.slug]));
+  write('', home(stats, logs));
+  for (const p of PRODUCTS) write(`${p.slug}/`, product(p, stats[p.slug], logs[p.slug]));
   writeMarketplace(OUT);
   write('licence/', page(`Licence: ${SITE.name}`, 'The terms for the apps on this site.', '../', `<section><h1 class="ds-h1-section">Licence</h1><pre class="wrap">${esc(readFileSync('LICENSE', 'utf8'))}</pre></section>`));
   // Asked for by the Chrome Web Store. The same words as docs/privacy-extension.md in Haul's own repository.
