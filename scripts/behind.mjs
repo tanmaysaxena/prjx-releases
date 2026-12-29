@@ -5,6 +5,7 @@
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { localSigns } from './public-only.mjs';
 
 const APPS = {
   haul: { folder: 'idm-personal', feed: 'haul/update/latest.yml' },
@@ -28,11 +29,14 @@ export function problems({ slug, released, page, feed }) {
   return found;
 }
 
+let liveText = '';
+
 /** The version a live update list names: latest.yml, or VLX's signed latest.json. */
 async function live(url) {
   const reply = await fetch(url, { cache: 'no-store' });
   if (!reply.ok) return null;
   const text = await reply.text();
+  liveText = text;
   if (url.endsWith('.json')) return JSON.parse(JSON.parse(text).index).version;
   return /^version: (\S+)$/m.exec(text)?.[1] ?? null;
 }
@@ -50,6 +54,10 @@ async function main() {
     const entry = { slug: product.slug, released: newest(tags), page: product.version, feed: await live(`https://${owner}.github.io/${repo}/${app.feed}`) };
     console.log(`${entry.slug}: released ${entry.released}, page ${entry.page}, update list ${entry.feed ?? 'none'}`);
     found.push(...problems(entry));
+    // And nothing of the owner's own -local copies may be on the public side.
+    const assets = execFileSync('gh', ['release', 'view', `${product.slug}-v${product.version}`, '-R', SITE.repo, '--json', 'assets,body', '--jq', '[.body, .assets[].name] | join("\\n")'], { encoding: 'utf8' });
+    found.push(...localSigns({ [`the ${product.slug} update list`]: liveText, [`the ${product.slug} release`]: assets }));
+    liveText = '';
   }
   if (found.length) {
     console.error(`\nBEHIND:\n${found.map((f) => `  ${f}`).join('\n')}`);

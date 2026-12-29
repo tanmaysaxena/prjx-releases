@@ -3,8 +3,9 @@
 // The app's repository is only read, and only what is committed there goes in. Needs `gh` signed in and pnpm.
 // --dry-run builds everything and publishes nothing; the site is not touched.
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { localSigns, publicNotes } from './public-only.mjs';
 
 const version = process.argv[2];
 const dry = process.argv.includes('--dry-run');
@@ -43,8 +44,21 @@ const list = readFileSync(path.join(edition, 'release', 'latest.yml'), 'utf8')
 const notices = path.join(scratch, 'story-THIRD_PARTY_NOTICES.txt');
 shell(`node scripts/notices.mjs "${edition}" "${notices}"`, site);
 const notes = path.join(scratch, 'notes.md');
-writeFileSync(notes, `Story Maker ${changes.replace(/^.*\n/, `${version}\n`)}\nThe installer is not signed. It is for Windows.\n`);
+const said = publicNotes(changes);
+if (!/^- /m.test(said)) throw new Error(`CHANGELOG.md says nothing about ${version} for the public.`);
+writeFileSync(notes, `Story Maker ${said.replace(/^.*\n/, `${version}\n`)}\nThe installer is not signed. It is for Windows.\n`);
 const attach = [...built, notices];
+
+// Only the public edition leaves this computer.
+const app_ = path.join(edition, 'release', 'win-unpacked');
+const feeds = readFileSync(path.join(app_, 'resources', 'app-update.yml'), 'utf8');
+if (!existsSync(path.join(app_, 'Story Maker.exe'))) throw new Error('This build is not the app "Story Maker".');
+if (!feeds.includes('https://tanmaysaxena.github.io/prjx-releases/story-maker/update')) throw new Error('This build does not update from the public site.');
+const signs = localSigns({
+  ...Object.fromEntries([...attach.map((f) => path.basename(f)), ...readdirSync(app_), ...readdirSync(path.join(edition, 'release'))].map((name) => [name, ''])),
+  'the update list': list, 'app-update.yml': feeds, 'the release notes': readFileSync(notes, 'utf8'),
+});
+if (signs.length) throw new Error(`Not published:\n${signs.join('\n')}`);
 
 const page = path.join(site, 'site', 'products.mjs');
 const before = readFileSync(page, 'utf8');
