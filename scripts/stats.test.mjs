@@ -18,20 +18,22 @@ test('an app is released here, a tool in its own public repository', () => {
 
 test('only installers count, over all platforms', () => {
   const files = { 'A.exe': 5, 'A.dmg': 4, 'A.AppImage': 2, 'A.deb': 1, 'A.exe.blockmap': 100, 'SHA256SUMS.txt': 100, 'THIRD_PARTY_NOTICES.txt': 100, 'source.zip': 100 };
-  assert.deepEqual(statsOf(app, release(files)), { updated: '2026-12-26', downloads: 12, commits: 81 });
+  assert.deepEqual(statsOf(app, [release(files)]), { updated: '2026-12-26', downloads: 12, commits: 81 });
 });
 
-test('downloads are shown only when more than 10', () => {
-  assert.equal(statsOf(app, release({ 'A.exe': 10 })).downloads, undefined);
-  assert.equal(statsOf(app, release({ 'A.exe': 11 })).downloads, 11);
-  assert.equal(statsOf(app, release({})).downloads, undefined);
+test('downloads are the real number, over every version of an app', () => {
+  const old = { tag_name: 'haul-v0.28.0', assets: [{ name: 'B.exe', download_count: 7 }] };
+  const other = { tag_name: 'vlx-v1.0.0', assets: [{ name: 'V.exe', download_count: 100 }] };
+  assert.equal(statsOf(app, [release({ 'A.exe': 2 }), old, other]).downloads, 9);
+  assert.equal(statsOf(app, [release({})]).downloads, 0);
+  assert.match(statsLine({ downloads: 0 }), /0 downloads</);
 });
 
 test('what is not known, or belongs to another version, is left out', () => {
   assert.deepEqual(statsOf(app, null), { commits: 81 });
   assert.deepEqual(statsOf({ ...app, version: '0.30.0' }, null), {});
-  assert.deepEqual(statsOf({ ...app, version: '0.30.0' }, release({ 'A.exe': 50 })), {});
-  assert.deepEqual(statsOf({ ...app, commits: undefined }, { tag_name: 'haul-v0.29.0', published_at: null }), {});
+  assert.deepEqual(statsOf({ ...app, version: '0.30.0' }, [release({ 'A.exe': 50 })]), {});
+  assert.deepEqual(statsOf({ ...app, commits: undefined }, [{ tag_name: 'haul-v0.29.0', published_at: null }]), { downloads: 0 });
   assert.equal(statsLine({}), '');
 });
 
@@ -51,9 +53,9 @@ test('without the API there are no dates and no downloads, and nothing fails', a
 
 test('the token goes to the GitHub API only, and a page is made with what came back', async () => {
   const asked = [];
-  const get = async (url, { headers }) => { asked.push([url, headers.authorization]); return { ok: true, json: async () => release({ 'A.exe': 11 }) }; };
+  const get = async (url, { headers }) => { asked.push([url, headers.authorization]); return { ok: true, json: async () => [release({ 'A.exe': 11 })] }; };
   const stats = await fetchStats([app], { get, token: 'T' });
-  assert.deepEqual(asked, [['https://api.github.com/repos/tanmaysaxena/prjx-releases/releases/tags/haul-v0.29.0', 'Bearer T']]);
+  assert.deepEqual(asked, [['https://api.github.com/repos/tanmaysaxena/prjx-releases/releases?per_page=100', 'Bearer T']]);
   assert.equal(stats.haul.downloads, 11);
 });
 

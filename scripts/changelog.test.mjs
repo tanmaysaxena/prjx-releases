@@ -60,13 +60,13 @@ test('a home card with versions keeps its link and gets a button outside it', ()
   const html = home({}, { haul: versions });
   assert.equal(count(html, 'data-log="haul"'), 1);
   assert.equal(count(html, 'id="log-haul"'), 1);
-  assert.match(html, /<h3 class="ds-h2-card"><a class="stretch" href="\.\/haul\/">Haul<\/a><\/h3>/);
+  assert.match(html, /<h3 class="name"><a class="stretch" href="\.\/haul\/">Haul<\/a><\/h3>/);
   assert.doesNotMatch(html, /<a [^>]*href="\.\/haul\/"[^>]*>(?:(?!<\/a>).)*data-log/s);
 });
 
-test('with no versions there is no button and the card is one link, as before', () => {
+test('with no versions there is no button and the name is still the link over the card', () => {
   for (const html of [home(), product(haul)]) assert.doesNotMatch(html, /data-log|<details/);
-  assert.match(home(), /<a class="card card-fx light-sweep-host" href="\.\/haul\/">/);
+  assert.match(home(), /<a class="stretch" href="\.\/haul\/">Haul<\/a>/);
 });
 
 test('the sheet rises from the bottom, its title stays put and Close is in Jura', () => {

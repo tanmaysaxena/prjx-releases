@@ -114,19 +114,35 @@ const logButton = (p) => `<button class="log" type="button" data-log="${p.slug}"
 const logDialog = (p, versions) => `<dialog class="changes" id="log-${p.slug}" aria-labelledby="log-${p.slug}-title"><div class="scrim-modal changes-scrim" aria-hidden="true"></div><div class="changes-panel"><form method="dialog"><button class="control-glass ds-ui-accent-md ds-sheet-close" autofocus>Close</button></form><div class="surface-glass ds-sheet-inset ds-sheet-auto changes-card"><h2 class="ds-h2-card" id="log-${p.slug}-title">${esc(p.name)}: changelog</h2>${versions.map((v, i) =>
   `<details name="log-${p.slug}"${i ? '' : ' class="accordion-open-glass" open'}><summary>${esc(v.version)} · <time datetime="${v.date}">${day(v.date)}</time></summary><div class="note">${v.html}</div></details>`).join('')}</div></div></dialog>`;
 
+/** The app's own icon where there is one in assets/, else its symbol. */
+const mark = (p, root) => (existsSync(`site/assets/icon-${p.slug}.svg`)
+  ? `<img class="mark" src="${root}assets/icon-${p.slug}.svg" alt="" width="56" height="56">`
+  : icon(p.icon));
+
+/** Up to three of its screens, laid over one another. A product without screens shows its symbol, large. */
+const collage = (p, root) => {
+  const seen = [p.hero, ...(p.show ?? [])].filter(Boolean).slice(0, 3);
+  return seen.length
+    ? `<div class="shots n${seen.length}" aria-hidden="true">${seen.map((s) => `<img class="${s.phone ? 'phone' : ''}" src="${root}assets/${esc(s.src ?? s.img)}" alt="" width="${s.size[0]}" height="${s.size[1]}" loading="lazy">`).join('')}</div>`
+    : `<div class="shots none" aria-hidden="true">${icon(p.icon)}</div>`;
+};
+
 /**
- * A card is one link. A button cannot go inside a link, so a card with a changelog is a box instead: its name is the
- * link, stretched over the whole card, and the button sits above it.
+ * A card for a product: its icon and version, its name, its facts, its screens and a last row of its own. The name is
+ * the link, stretched over the whole card; the changelog button in the last row sits above it.
  */
 const productCard = (p, root, stats, versions) => {
   const href = `${root}${p.slug}/`;
-  const log = versions?.length;
-  const name = log ? `<a class="stretch" href="${href}">${esc(p.name)}</a>` : esc(p.name);
-  const inside = `${icon(p.icon)}<h3 class="ds-h2-card">${name}</h3><span class="tag ds-cap-label${p.status === 'Coming soon' ? ' off' : ''}">${esc(p.status)}</span><p>${esc(p.line)}</p>${statsLine(stats[p.slug])}`;
-  return log ? card(`${inside}${logButton(p)}`, '', ' linked') : card(inside, href);
+  const foot = versions?.length
+    ? `<button class="chip" type="button" data-log="${p.slug}" aria-haspopup="dialog">Changelog<span class="sr"> of ${esc(p.name)}</span> <span aria-hidden="true">↗</span></button>`
+    : '<span class="chip" aria-hidden="true">Open ↗</span>';
+  return card(`<div class="top">${mark(p, root)}<p class="ver">${p.version ? `<b>v${esc(p.version)}</b>` : ''}<span class="ds-cap-label">${esc(p.status)}</span></p></div>
+<h3 class="name"><a class="stretch" href="${href}">${esc(p.name)}</a></h3>${statsLine(stats[p.slug])}
+${collage(p, root)}
+<div class="foot">${foot}</div>`, '', ' linked product');
 };
 
-const cards = (kind, root, stats, logs) => `<ul class="cards">${PRODUCTS.filter((p) => p.kind === kind).map((p) => productCard(p, root, stats, logs[p.slug])).join('')}</ul>`;
+const cards = (kind, root, stats, logs) => `<ul class="cards shelf">${PRODUCTS.filter((p) => p.kind === kind).map((p) => productCard(p, root, stats, logs[p.slug])).join('')}</ul>`;
 
 const pairs = (list, extra = '') => `<ul class="cards${extra}">${list.map(([t, d, i]) => card(`${icon(i)}<h3 class="ds-h2-card">${esc(t)}</h3><p>${esc(d)}</p>`)).join('')}</ul>`;
 
