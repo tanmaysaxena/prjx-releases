@@ -1,4 +1,5 @@
 // npm test
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { home, product } from '../site/build.mjs';
@@ -66,4 +67,13 @@ test('a home card with versions keeps its link and gets a button outside it', ()
 test('with no versions there is no button and the card is one link, as before', () => {
   for (const html of [home(), product(haul)]) assert.doesNotMatch(html, /data-log|<details/);
   assert.match(home(), /<a class="card card-fx light-sweep-host" href="\.\/haul\/">/);
+});
+
+test('the sheet rises from the bottom, its title stays put and Close is in Jura', () => {
+  const css = readFileSync(new URL('../site/styles.css', import.meta.url), 'utf8');
+  // A dialog that can scroll is scrolled to the focused Close button while the card is still below the screen, so the
+  // card flashes up high before it rises. `hidden` can be scrolled that way; `clip` cannot.
+  assert.match(css, /\.changes \{[^}]*overflow: clip/);
+  assert.match(css, /\.changes \.ds-sheet-close \{[^}]*font-family: 'Jura'/);
+  assert.match(css, /\.changes h2 \{[^}]*position: sticky; top: 0;[^}]*background:/);
 });
