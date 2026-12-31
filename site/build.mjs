@@ -63,7 +63,7 @@ const installGuide = (p) => `<section id="install">${heading('Install in three s
 ${platforms(p).map(([key, name]) => `<dialog class="guide" id="guide-${key}" aria-labelledby="guide-${key}-title"><span class="icon" aria-hidden="true">${logo(key)}</span><h2 class="ds-h2-card" id="guide-${key}-title">Your download has started. Allow it on ${name}:</h2>${steps(p, key)}<p class="fine">${WHY}</p><form method="dialog"><button class="btn primary">Got it</button></form></dialog>`).join('')}`;
 
 // Changes whenever the look or the movement does.
-const VERSION = createHash('sha1').update(readFileSync('site/styles.css')).update(readFileSync('site/motion.js')).update(readFileSync('site/feedback.js')).digest('hex').slice(0, 8);
+const VERSION = createHash('sha1').update(readFileSync('site/styles.css')).update(readFileSync('site/motion.js')).update(readFileSync('site/feedback.js')).update(readFileSync('site/analytics.js')).digest('hex').slice(0, 8);
 
 export const page = (title, description, root, body) => `<!doctype html>
 <html lang="en">
@@ -87,7 +87,7 @@ ${body}
 <p>Apps are free for personal use. <a href="${root}licence/">Licence</a> · <a href="${issue('business-licence', 'Business licence: ')}">Ask for a business licence</a> · <a href="${issue('bug', 'Problem: ')}">Report a problem</a></p>
 <p>Made by Tanmay Saxena · <a href="https://tanmaysaxena.framer.website">tanmaysaxena.framer.website</a> · <a href="https://github.com/tanmaysaxena">GitHub</a></p>
 </footer>
-${['gsap', 'ScrollTrigger', 'SplitText'].map((n) => `<script src="${root}js/${n}.min.js" defer></script>`).join('')}<script src="${root}motion.js?v=${VERSION}" type="module"></script><script src="${root}feedback.js?v=${VERSION}" type="module"></script>
+${['gsap', 'ScrollTrigger', 'SplitText'].map((n) => `<script src="${root}js/${n}.min.js" defer></script>`).join('')}<script src="${root}motion.js?v=${VERSION}" type="module"></script><script src="${root}feedback.js?v=${VERSION}" type="module"></script>${SITE.analytics ? `<script>window.PRJX_ANALYTICS_ID=${JSON.stringify(SITE.analytics)}</script><script src="${root}analytics.js?v=${VERSION}" defer></script>` : ''}
 </body>
 </html>
 `;
@@ -239,6 +239,12 @@ export async function build() {
 <p>No selling, advertising, analytics or remote code.</p>
 <p>Haul capture’s use of information received from Chrome APIs complies with the Chrome Web Store User Data Policy, including the Limited Use requirements.</p>
 <p>Questions: <a href="https://github.com/${SITE.repo}/issues">open an issue</a>. Last updated 31 December 2026.</p></section>`));
+  write('privacy/analytics/', page('Privacy: visitor counting', 'What is counted on our websites and in our apps.', '../../', `<section><h1 class="ds-h1-section">Privacy: visitor counting</h1>
+<p>We count visits with Google Analytics, so that we know what is used and worth working on. Google processes it for us.</p>
+<h2>On the websites</h2><p>Only after you press Accept. Google then sets cookies and records the pages you open, your country (worked out from your network address), your browser and device, and these presses: a download, a game you open, a changelog, feedback and links that lead elsewhere. On a game’s page: that you started it, and whether you stayed 1, 5 or 15 minutes.</p>
+<p>Decline, and nothing is loaded from Google. To change your answer, clear this site’s data in your browser.</p>
+<h2>What we do not do</h2><p>No advertising, no selling, and nothing that names you.</p>
+<p>Questions: <a href="https://github.com/${SITE.repo}/issues">open an issue</a>. Last updated 31 December 2026.</p></section>`));
   write('privacy/feedback/', page('Privacy: feedback', 'What is sent with your feedback and where it goes.', '../../', `<section><h1 class="ds-h1-section">Privacy: feedback</h1>
 <p>Feedback is sent only when you press Send, from our apps or from a product’s page here.</p>
 <h2>What is sent</h2><p>Your message, the kind you chose and your email address. With it: the product and its version, your operating system, language and screen size, the screen or page you were on, and a random number made for this installation or browser.</p>
@@ -256,6 +262,7 @@ export async function build() {
   writeFileSync(`${OUT}/styles.css`, readFileSync(`${OUT}/styles.css`, 'utf8').replaceAll('url(/textures/', 'url(textures/'));
   cpSync('site/motion.js', `${OUT}/motion.js`);
   cpSync('site/feedback.js', `${OUT}/feedback.js`);
+  cpSync('site/analytics.js', `${OUT}/analytics.js`);
   cpSync('site/fonts', `${OUT}/fonts`, { recursive: true });
   for (const file of ['gsap', 'ScrollTrigger', 'SplitText']) {
     cpSync(createRequire(import.meta.url).resolve(`gsap/dist/${file}.min.js`), `${OUT}/js/${file}.min.js`);
