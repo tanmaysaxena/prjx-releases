@@ -85,6 +85,7 @@ ${body}
 </main>
 <footer>
 <p>Apps are free for personal use. <a href="${root}licence/">Licence</a> · <a href="${issue('business-licence', 'Business licence: ')}">Ask for a business licence</a> · <a href="${issue('bug', 'Problem: ')}">Report a problem</a></p>
+<p>Made by Tanmay Saxena · <a href="https://tanmaysaxena.framer.website">tanmaysaxena.framer.website</a> · <a href="https://github.com/tanmaysaxena">GitHub</a></p>
 </footer>
 ${['gsap', 'ScrollTrigger', 'SplitText'].map((n) => `<script src="${root}js/${n}.min.js" defer></script>`).join('')}<script src="${root}motion.js?v=${VERSION}" type="module"></script><script src="${root}feedback.js?v=${VERSION}" type="module"></script>
 </body>
