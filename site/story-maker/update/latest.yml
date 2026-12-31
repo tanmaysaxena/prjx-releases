@@ -1,8 +1,8 @@
-version: 0.15.1
+version: 0.16.0
 files:
-  - url: https://github.com/tanmaysaxena/prjx-releases/releases/download/story-maker-v0.15.1/Story-Maker-0.15.1-win.exe
-    sha512: rfg1eu4urKjJGVenI1NCSYW0K/xWAGU5Cm6kVORppP1j/zyBKTi5/oH9o5Nw56vrUyUpNngFn8nIiAtZAE8MNA==
-    size: 734738965
-path: https://github.com/tanmaysaxena/prjx-releases/releases/download/story-maker-v0.15.1/Story-Maker-0.15.1-win.exe
-sha512: rfg1eu4urKjJGVenI1NCSYW0K/xWAGU5Cm6kVORppP1j/zyBKTi5/oH9o5Nw56vrUyUpNngFn8nIiAtZAE8MNA==
-releaseDate: '2026-12-29T09:05:20.940Z'
+  - url: https://github.com/tanmaysaxena/prjx-releases/releases/download/story-maker-v0.16.0/Story-Maker-0.16.0-win.exe
+    sha512: 0doBhGW7HEJk/vVyneIC5hPbrqHYaHxga3VybzvIWhu1NZ3ca7NzmE2iReiXDzHHWEnSxWJqsNovnrV8hX/log==
+    size: 734743534
+path: https://github.com/tanmaysaxena/prjx-releases/releases/download/story-maker-v0.16.0/Story-Maker-0.16.0-win.exe
+sha512: 0doBhGW7HEJk/vVyneIC5hPbrqHYaHxga3VybzvIWhu1NZ3ca7NzmE2iReiXDzHHWEnSxWJqsNovnrV8hX/log==
+releaseDate: '2026-12-31T05:30:06.857Z'
