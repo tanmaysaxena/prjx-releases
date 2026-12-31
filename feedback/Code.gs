@@ -7,9 +7,14 @@ var APPS = { haul: 'Haul', 'story-maker': 'Story Maker', vlx: 'VLX', 'shepherd-x
 var PRODUCTS = Object.keys(APPS);
 var TYPES = { broke: 'Something broke', idea: 'Idea', like: 'I like this' };
 var STATUSES = ['New', 'Looking', 'Fixed', "Won't do"];
+// What a row can be changed to on the sheet. Only 'Something broke' is counted as a problem.
+var KINDS = ['Something broke', 'Idea', 'I like this', 'Not an issue'];
+var COLOURS = { 'Something broke': '#f4c7c3', Idea: '#c9daf8', 'I like this': '#d9ead3', 'Not an issue': '#e0e0e0',
+  New: '#fce8b2', Looking: '#c9daf8', Fixed: '#d9ead3', "Won't do": '#e0e0e0' };
+var OFTEN = { once: 'Once', sometimes: 'Sometimes', every: 'Every time' };
 var HEAD = 4; // the row of column names on an app's tab; its summary sits above, its feedback below
 var HEADERS = ['Received', 'Product', 'Version', 'Build', 'Type', 'Message', 'Email', 'OS', 'OS version', 'CPU', 'Language',
-  'Screen', 'Where', 'Install ID', 'App facts', 'Errors', 'Screenshot', 'ID', 'Status', 'Fixed in', 'Notes'];
+  'Screen', 'Where', 'Install ID', 'App facts', 'Errors', 'Screenshot', 'ID', 'Status', 'Fixed in', 'Notes', 'How often', 'Sites'];
 var MAX_SCREENSHOT = 2100000; // base64 characters: about 1.5 MB of picture
 
 /** name@domain.tld, with no spaces, doubled dots or dot at an end. The format only: a mailbox cannot be checked. */
@@ -43,12 +48,17 @@ function read(body, now, id) {
   if (shot && (shot.length > MAX_SCREENSHOT || !/^\/9j\/[A-Za-z0-9+\/]+={0,2}$/.test(shot))) shot = '';
   var errors = Array.isArray(data.errors) ? data.errors.slice(0, 40).join('\n') : '';
   var installId = cell(data.installId, 64);
+  var often = Object.prototype.hasOwnProperty.call(OFTEN, data.often) ? OFTEN[data.often] : '';
+  // Names of sites only: anything that is not one is dropped.
+  var sites = (Array.isArray(data.sites) ? data.sites : []).slice(0, 12)
+    .filter(function (site) { return typeof site === 'string' && site.length <= 100 && /^[a-z0-9.\-\[\]:]+$/i.test(site); })
+    .map(function (site) { return 'https://' + site; }).join('\n');
   return {
     screenshot: shot,
     installId: installId,
     row: [now, data.product, cell(data.version, 30), cell(data.build, 20), TYPES[data.type], cell(message, 4000), cell(email, 254),
       cell(system.os, 40), cell(system.osVersion, 60), cell(system.arch, 20), cell(system.language, 20), cell(system.screen, 40),
-      cell(data.where, 80), installId, cell(data.facts ? JSON.stringify(data.facts) : '', 1500), cell(errors, 8000), '', id, 'New', '', ''],
+      cell(data.where, 80), installId, cell(data.facts ? JSON.stringify(data.facts) : '', 6000), cell(errors, 8000), '', id, 'New', '', '', often, sites],
   };
 }
 
@@ -131,9 +141,18 @@ function appTab(sheet, name) {
   ['B2', 'D2', 'F2', 'H2'].forEach(function (at) { sheet.getRange(at).setFontWeight('bold').setFontColor('#000000').setHorizontalAlignment('left'); });
   sheet.getRange(HEAD, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight('bold').setBackground('#1f1f1f').setFontColor('#ffffff');
   sheet.setFrozenRows(HEAD);
-  if (!sheet.getFilter()) sheet.getRange(HEAD, 1, rows + 1, HEADERS.length).createFilter();
-  sheet.getRange(from, HEADERS.indexOf('Status') + 1, rows, 1)
-    .setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(STATUSES, true).build());
+  // Made again so that it covers columns added since.
+  if (sheet.getFilter()) sheet.getFilter().remove();
+  sheet.getRange(HEAD, 1, rows + 1, HEADERS.length).createFilter();
+  var colours = [];
+  [['Type', KINDS], ['Status', STATUSES]].forEach(function (column) {
+    var range = sheet.getRange(from, HEADERS.indexOf(column[0]) + 1, rows, 1);
+    range.setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(column[1], true).build());
+    column[1].forEach(function (value) {
+      colours.push(SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo(value).setBackground(COLOURS[value]).setRanges([range]).build());
+    });
+  });
+  sheet.setConditionalFormatRules(colours);
   sheet.getRange(from, 1, rows, 1).setNumberFormat('yyyy-mm-dd hh:mm');
   sheet.getRange(from, 1, rows, HEADERS.length).setVerticalAlignment('top');
   sheet.getRange(from, HEADERS.indexOf('Message') + 1, rows, 1).setWrap(true);
@@ -150,17 +169,18 @@ function overviewTab(sheet) {
     var at = "='" + APPS[product] + "'!";
     sheet.getRange(i + 2, 1, 1, 5).setFormulas([['="' + APPS[product] + '"', at + 'B2', at + 'D2', at + 'F2', at + 'H2']]);
   });
-  var all = '{' + PRODUCTS.map(function (product) { return "'" + APPS[product] + "'!A" + (HEAD + 1) + ':U'; }).join(';') + '}';
+  var all = '{' + PRODUCTS.map(function (product) { return "'" + APPS[product] + "'!A" + (HEAD + 1) + ':W'; }).join(';') + '}';
   var top = PRODUCTS.length + 3;
   sheet.getRange(top, 1).setValue('Open problems by version and system').setFontWeight('bold');
   sheet.getRange(top + 1, 1).setFormula('=IFERROR(QUERY(' + all + ', "select Col2, Col3, Col8, count(Col18) where ' + OPEN
     + " group by Col2, Col3, Col8 label Col2 'App', Col3 'Version', Col8 'System', count(Col18) 'Open'\", 0), \"None open\")");
   sheet.getRange(top, 7).setValue('Every open problem, newest first').setFontWeight('bold');
-  sheet.getRange(top + 1, 7).setFormula('=IFERROR(QUERY(' + all + ', "select Col1, Col2, Col3, Col6, Col7, Col19 where ' + OPEN
-    + " order by Col1 desc label Col1 'Received', Col2 'App', Col3 'Version', Col6 'Message', Col7 'Email', Col19 'Status'\", 0), \"None open\")");
+  sheet.getRange(top + 1, 7).setFormula('=IFERROR(QUERY(' + all + ', "select Col1, Col2, Col3, Col23, Col6, Col7, Col19 where ' + OPEN
+    + " order by Col1 desc label Col1 'Received', Col2 'App', Col3 'Version', Col23 'Sites', Col6 'Message', Col7 'Email', Col19 'Status'\", 0), \"None open\")");
   sheet.getRange('G:G').setNumberFormat('yyyy-mm-dd hh:mm');
   sheet.setColumnWidth(1, 160);
   sheet.setColumnWidth(7, 130);
-  sheet.setColumnWidth(10, 420);
+  sheet.setColumnWidth(10, 200);
+  sheet.setColumnWidth(11, 420);
   sheet.setFrozenRows(1);
 }

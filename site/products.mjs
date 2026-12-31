@@ -8,7 +8,7 @@ export const SITE = {
   tagline: 'Software you can keep on your own computer.',
   intro: 'Desktop apps and developer tools by PRJX. Free for personal use, no account needed.',
   // The web app of the feedback sheet (feedback/README.md). Public by nature: it only adds rows.
-  feedback: '',
+  feedback: 'https://script.google.com/macros/s/AKfycbxiyLyYR9knNAy2KVoxfYT9dBjemmGDcQEm-DBWP3s4PikigGfhZYnpV1hesrKlp7ntiA/exec',
 };
 
 /** A file in this repo's own releases. */

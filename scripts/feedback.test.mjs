@@ -33,6 +33,14 @@ test('nothing sent can run as a formula', () => {
   for (const value of row) assert.doesNotMatch(String(value), /^[=+\-@]/);
 });
 
+test('keeps how often, and site names only', () => {
+  const at = (name) => script.HEADERS.indexOf(name);
+  const { row } = read({ often: 'every', sites: ['example.com', 'https://a.com/x?token=1', '=1', 5] });
+  assert.equal(row[at('How often')], 'Every time');
+  assert.equal(row[at('Sites')], 'https://example.com');
+  assert.equal(read({ often: 'constructor' }).row[at('How often')], '');
+});
+
 test('keeps only a JPEG of a sensible size', () => {
   assert.equal(read({ screenshot: '/9j/4AAQSkZJRg==' }).screenshot, '/9j/4AAQSkZJRg==');
   for (const screenshot of ['iVBORw0KGgo=', '/9j/<script>', '/9j/' + 'A'.repeat(2_100_001)]) assert.equal(read({ screenshot }).screenshot, '');
@@ -51,7 +59,7 @@ test('setup builds a tab for each app, and a post lands on its own', () => {
   };
   const book = { getSheetByName: (n) => sheets.get(n) ?? null, insertSheet: (n) => (sheets.set(n, any(n)), sheets.get(n)), deleteSheet() {}, setActiveSheet() {} };
   Object.assign(script, {
-    SpreadsheetApp: { getActive: () => book, newDataValidation: () => any('rule') },
+    SpreadsheetApp: { getActive: () => book, newDataValidation: () => any('rule'), newConditionalFormatRule: () => any('colour') },
     DriveApp: { getFoldersByName: () => ({ hasNext: () => true, next: () => any('folder') }) },
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
     Utilities: { getUuid: () => 'abcdefgh-1' },
