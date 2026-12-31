@@ -8,7 +8,7 @@ export const SITE = {
   tagline: 'Software you can keep on your own computer.',
   intro: 'Desktop apps and developer tools by PRJX. Free for personal use, no account needed.',
   // Google Analytics' Measurement ID (G-…). Empty: no counting and no question about it.
-  analytics: '',
+  analytics: 'G-VF127QP7NW',
   // The web app of the feedback sheet (feedback/README.md). Public by nature: it only adds rows.
   feedback: 'https://script.google.com/macros/s/AKfycbxiyLyYR9knNAy2KVoxfYT9dBjemmGDcQEm-DBWP3s4PikigGfhZYnpV1hesrKlp7ntiA/exec',
 };
