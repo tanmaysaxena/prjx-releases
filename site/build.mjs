@@ -63,7 +63,7 @@ const installGuide = (p) => `<section id="install">${heading('Install in three s
 ${platforms(p).map(([key, name]) => `<dialog class="guide" id="guide-${key}" aria-labelledby="guide-${key}-title"><span class="icon" aria-hidden="true">${logo(key)}</span><h2 class="ds-h2-card" id="guide-${key}-title">Your download has started. Allow it on ${name}:</h2>${steps(p, key)}<p class="fine">${WHY}</p><form method="dialog"><button class="btn primary">Got it</button></form></dialog>`).join('')}`;
 
 // Changes whenever the look or the movement does.
-const VERSION = createHash('sha1').update(readFileSync('site/styles.css')).update(readFileSync('site/motion.js')).digest('hex').slice(0, 8);
+const VERSION = createHash('sha1').update(readFileSync('site/styles.css')).update(readFileSync('site/motion.js')).update(readFileSync('site/feedback.js')).digest('hex').slice(0, 8);
 
 export const page = (title, description, root, body) => `<!doctype html>
 <html lang="en">
@@ -86,7 +86,7 @@ ${body}
 <footer>
 <p>Apps are free for personal use. <a href="${root}licence/">Licence</a> · <a href="${issue('business-licence', 'Business licence: ')}">Ask for a business licence</a> · <a href="${issue('bug', 'Problem: ')}">Report a problem</a></p>
 </footer>
-${['gsap', 'ScrollTrigger', 'SplitText'].map((n) => `<script src="${root}js/${n}.min.js" defer></script>`).join('')}<script src="${root}motion.js?v=${VERSION}" type="module"></script>
+${['gsap', 'ScrollTrigger', 'SplitText'].map((n) => `<script src="${root}js/${n}.min.js" defer></script>`).join('')}<script src="${root}motion.js?v=${VERSION}" type="module"></script><script src="${root}feedback.js?v=${VERSION}" type="module"></script>
 </body>
 </html>
 `;
@@ -163,6 +163,22 @@ const rows = (p) => (p.show ?? []).map((s) => `<section class="feature${s.phone 
 ${frame(p.name, s.img, s.alt, s.size, { phone: s.phone, film: s.live })}
 </section>`).join('\n');
 
+/** The web app of the feedback sheet (feedback/Code.gs). With none there is no form. */
+const FEEDBACK_URL = process.env.FEEDBACK_URL ?? SITE.feedback ?? '';
+
+const feedback = (p) => (FEEDBACK_URL ? `<section class="story">${heading('Tell us')}<p>Something broke, or you have an idea? It comes straight to us.</p><p><button class="btn" type="button" data-feedback aria-haspopup="dialog">Send feedback</button></p></section>
+<dialog class="guide feedback" id="feedback" aria-labelledby="feedback-title" data-url="${esc(FEEDBACK_URL)}" data-product="${p.slug}" data-version="${esc(p.version ?? '')}"><form novalidate>
+<h2 class="ds-h2-card" id="feedback-title">Send feedback about ${esc(p.name)}</h2>
+<fieldset><legend class="sr">What kind</legend>${[['broke', 'Something broke'], ['idea', 'Idea'], ['like', 'I like this']].map(([v, t]) => `<label><input type="radio" name="type" value="${v}" required><span>${t}</span></label>`).join('')}</fieldset>
+<label>What happened, or what would help?<textarea name="message" rows="5" maxlength="4000" required></textarea></label>
+<label>Your email (required, so we can reply)<input type="email" name="email" autocomplete="email" placeholder="you@example.com" required></label>
+<p class="error" role="alert"></p>
+<label class="sr" aria-hidden="true">Leave this empty<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+<p class="fine">Sent with it: this page, your browser, system, language and screen size. <a href="../privacy/feedback/">What happens to it</a></p>
+<p role="status"></p>
+<div class="row"><button class="btn" type="button" data-close>Close</button><button class="btn primary" type="submit" disabled>Send</button></div>
+</form></dialog>` : '');
+
 export function product(p, stats = {}, versions = []) {
   const soon = p.status === 'Coming soon';
   const get = (p.kind === 'app'
@@ -185,6 +201,7 @@ ${rows(p)}
 ${p.kind === 'app' && !soon ? installGuide(p) : ''}
 ${p.licence ? `<section class="story">${heading('Licence')}<p>${esc(p.licence)}</p></section>` : ''}
 <section class="cta card card-fx">${icon(soon ? 'schedule' : 'download')}<h2 class="ds-h1-section split">${soon ? 'Want it when it lands?' : 'Ready to try it?'}</h2>${soon ? `<div class="row"><a class="btn primary" href="${issue('interest', `Tell me when ${p.name} is ready`)}">Register interest</a></div>` : get}</section>
+${feedback(p)}
 ${versions.length ? logDialog(p, versions) : ''}`);
 }
 
@@ -205,12 +222,22 @@ export async function build() {
 <p>No selling, advertising, analytics or remote code.</p>
 <p>Haul capture’s use of information received from Chrome APIs complies with the Chrome Web Store User Data Policy, including the Limited Use requirements.</p>
 <p>Questions: <a href="https://github.com/${SITE.repo}/issues">open an issue</a>. Last updated 31 December 2026.</p></section>`));
+  write('privacy/feedback/', page('Privacy: feedback', 'What is sent with your feedback and where it goes.', '../../', `<section><h1 class="ds-h1-section">Privacy: feedback</h1>
+<p>Feedback is sent only when you press Send, from our apps or from a product’s page here.</p>
+<h2>What is sent</h2><p>Your message, the kind you chose and your email address. With it: the product and its version, your operating system, language and screen size, the screen or page you were on, and a random number made for this installation or browser.</p>
+<p>From an app it can also include a few counts, such as how many downloads are in each state, which browsers are connected or how many projects you have.</p>
+<h2>Only if you tick it</h2><p>Recent error messages from the app, with web addresses, file paths, file names and email addresses taken out first; and a picture of the app’s window. You can look at both before sending. The picture shows whatever was on the window.</p>
+<h2>Where it goes</h2><p>To a private Google Sheet and Drive folder of ours. Google stores it for us. It is not sold, shared or used for advertising.</p>
+<h2>Why, and for how long</h2><p>To fix what is broken, decide what to build and reply to you. It is kept while it is useful for that.</p>
+<h2>Seeing or deleting it</h2><p>Send feedback from the same email address saying what you want done, and we will do it.</p>
+<p>Last updated 31 December 2026.</p></section>`));
   // Tailwind builds Camo's stylesheet and the page layout into one file.
   const tailwind = createRequire(import.meta.url).resolve('@tailwindcss/cli/package.json').replace('package.json', 'dist/index.mjs');
   execFileSync(process.execPath, [tailwind, '-i', 'site/styles.css', '-o', `${OUT}/styles.css`, '--minify'], { stdio: ['ignore', 'ignore', 'inherit'] });
   // Camo asks for /textures/...; the site lives under a folder, so point at the copy beside the stylesheet.
   writeFileSync(`${OUT}/styles.css`, readFileSync(`${OUT}/styles.css`, 'utf8').replaceAll('url(/textures/', 'url(textures/'));
   cpSync('site/motion.js', `${OUT}/motion.js`);
+  cpSync('site/feedback.js', `${OUT}/feedback.js`);
   cpSync('site/fonts', `${OUT}/fonts`, { recursive: true });
   for (const file of ['gsap', 'ScrollTrigger', 'SplitText']) {
     cpSync(createRequire(import.meta.url).resolve(`gsap/dist/${file}.min.js`), `${OUT}/js/${file}.min.js`);

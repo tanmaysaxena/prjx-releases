@@ -8,7 +8,7 @@ import { PRODUCTS } from '../site/products.mjs';
 import { FEED } from './vlx-feed.mjs';
 
 await build();
-const pages = ['', 'licence/', ...PRODUCTS.map((p) => `${p.slug}/`), ...(hasMarketplace() ? ['story-maker/marketplace/'] : [])];
+const pages = ['', 'licence/', 'privacy/feedback/', ...PRODUCTS.map((p) => `${p.slug}/`), ...(hasMarketplace() ? ['story-maker/marketplace/'] : [])];
 const packs = hasMarketplace() ? JSON.parse(readFileSync(`${DATA}/catalogue.json`, 'utf8')).packs : [];
 for (const { id, zip } of packs) assert.match(zip.url, /^(https:\/\/|zips\/[\w.-]+\.zip$)/, `${id}: bad zip address`);
 // A catalogue built with --local points at zips that are not on the site. That may be tried here, never published.

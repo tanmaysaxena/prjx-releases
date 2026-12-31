@@ -80,6 +80,23 @@ html { scroll-padding-top: var(--strip); }
   .guide { width: min(460px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow-y: auto; margin: auto; padding: 24px; border: 1px solid var(--color-action-primary); border-radius: var(--radius-lg); background: var(--color-surface-primary); color: var(--color-content-primary); }
   .guide::backdrop { background: var(--color-surface-glass); backdrop-filter: blur(8px); }
   .guide .btn { width: 100%; cursor: pointer; }
+  .feedback form { display: flex; flex-direction: column; gap: 12px; text-align: left; }
+  .feedback fieldset { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; padding: 0; border: 0; }
+  .feedback fieldset label { position: relative; cursor: pointer; }
+  .feedback fieldset input { position: absolute; opacity: 0; }
+  .feedback fieldset span { display: inline-block; padding: 8px 14px; border: 1px solid var(--color-stroke-hard); border-radius: var(--radius-pill); }
+  .feedback fieldset input:checked + span { border-color: var(--color-action-primary); color: var(--color-action-primary); }
+  .feedback fieldset input:focus-visible + span { outline: 2px solid var(--color-action-primary); outline-offset: 2px; }
+  .feedback label:not(.sr) { display: flex; flex-direction: column; gap: 4px; }
+  .feedback textarea, .feedback input[type='email'] { box-sizing: border-box; width: 100%; padding: 10px 12px; font: inherit; color: var(--color-content-primary); background: var(--color-surface-secondary); border: 1px solid var(--color-stroke-hard); border-radius: var(--radius-sm); }
+  .feedback [aria-invalid='true'] { border-color: var(--color-content-failure); }
+  .feedback .error { color: var(--color-content-failure); }
+  .feedback .error:empty, .feedback [role='status']:empty { display: none; }
+  .feedback p { margin: 0; }
+  .feedback .row { flex-wrap: nowrap; margin: 0; }
+  .feedback .row .btn { flex: 1; cursor: pointer; }
+  .feedback a { color: var(--color-action-primary); }
+  .feedback .btn:disabled { opacity: 0.45; cursor: default; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
   /* The changelog's button. */

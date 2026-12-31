@@ -7,6 +7,8 @@ export const SITE = {
   repo: 'tanmaysaxena/prjx-releases',
   tagline: 'Software you can keep on your own computer.',
   intro: 'Desktop apps and developer tools by PRJX. Free for personal use, no account needed.',
+  // The web app of the feedback sheet (feedback/README.md). Public by nature: it only adds rows.
+  feedback: '',
 };
 
 /** A file in this repo's own releases. */
