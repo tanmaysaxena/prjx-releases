@@ -5,6 +5,7 @@
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { moveCommits } from './commits.mjs';
 import { localSigns, publicNotes } from './public-only.mjs';
 
 const version = process.argv[2];
@@ -68,8 +69,9 @@ const before = readFileSync(page, 'utf8');
 const old = /const STORY = 'story-maker-v([\d.]+)';/.exec(before)?.[1];
 const at = before.indexOf("slug: 'story-maker'");
 if (!old || at < 0) throw new Error('products.mjs has no Story Maker entry to move.');
-const after = before.slice(0, at).replace(`const STORY = 'story-maker-v${old}';`, `const STORY = '${tag}';`)
+const moved = before.slice(0, at).replace(`const STORY = 'story-maker-v${old}';`, `const STORY = '${tag}';`)
   + before.slice(at).replace(`version: '${old}',`, `version: '${version}',`).replace(`Story-Maker-${old}-`, `Story-Maker-${version}-`);
+const after = moveCommits(moved, 'story-maker', version, Number(run('git', ['rev-list', '--count', 'HEAD'], app)));
 
 if (dry) {
   copyFileSync(notices, path.join(scratch, path.basename(notices)));
