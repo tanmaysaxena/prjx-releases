@@ -40,6 +40,8 @@ for (const entry of manifest) {
 }
 writeFileSync(file('engine/manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
 
+// The public's copies count as VLX; the owner's own count apart.
+change('src-tauri/src/usage.rs', 'const ITEM: &str = "vlx-local";', 'const ITEM: &str = "vlx";');
 change('THIRD_PARTY_LICENSES.md', 'builds: https://github.com/zhongfly/mpv-winbuild |', `built for this edition: ${release.replace('download', 'tag')} |`);
 change('THIRD_PARTY_LICENSES.md', 'builds: https://github.com/BtbN/FFmpeg-Builds |', `built for this edition: ${release.replace('download', 'tag')} |`);
 change('THIRD_PARTY_LICENSES.md', /Before any public release:[\s\S]*?before any sale\.\r?\n/,
