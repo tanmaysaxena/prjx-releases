@@ -2,9 +2,12 @@
 // sheet, run `setup` once, then deploy as a web app (execute as me, access: anyone). Holds no secrets.
 // The checks above the line "Google services" are plain JavaScript and are tested with Node.
 
-var PRODUCTS = ['haul', 'story-maker', 'vlx', 'shepherd-x', 'camo', 'frameorelay'];
+// One tab for each app, named as on the right. A new app is one more line here, then run `setup` again.
+var APPS = { haul: 'Haul', 'story-maker': 'Story Maker', vlx: 'VLX', 'shepherd-x': 'Shepherd X', camo: 'Camo', frameorelay: 'FrameoRelay' };
+var PRODUCTS = Object.keys(APPS);
 var TYPES = { broke: 'Something broke', idea: 'Idea', like: 'I like this' };
-var STATUSES = ['New', 'Looking', 'Fixed', 'Not doing'];
+var STATUSES = ['New', 'Looking', 'Fixed', "Won't do"];
+var HEAD = 4; // the row of column names on an app's tab; its summary sits above, its feedback below
 var HEADERS = ['Received', 'Product', 'Version', 'Build', 'Type', 'Message', 'Email', 'OS', 'OS version', 'CPU', 'Language',
   'Screen', 'Where', 'Install ID', 'App facts', 'Errors', 'Screenshot', 'ID', 'Status', 'Fixed in', 'Notes'];
 var MAX_SCREENSHOT = 2100000; // base64 characters: about 1.5 MB of picture
@@ -88,51 +91,76 @@ function doPost(e) {
       var file = screenshots().createFile(Utilities.newBlob(Utilities.base64Decode(got.screenshot), 'image/jpeg', id + '.jpg'));
       got.row[HEADERS.indexOf('Screenshot')] = file.getUrl();
     }
-    SpreadsheetApp.getActive().getSheetByName('Feedback').appendRow(got.row);
+    SpreadsheetApp.getActive().getSheetByName(APPS[got.row[1]]).appendRow(got.row);
     return answer({ ok: true, id: id });
   } finally {
     lock.releaseLock();
   }
 }
 
-/** Builds the tabs. Safe to run again: rows already collected are kept. */
+/** Opening the web app's address in a browser shows that it is up. It gives nothing away. */
+function doGet() {
+  return answer({ ok: true, about: 'Feedback is collected here.' });
+}
+
+var OPEN = "Col5='Something broke' and (Col19='New' or Col19='Looking')";
+
+/** Builds the tabs. Safe to run again: feedback already collected is kept. */
 function setup() {
   var book = SpreadsheetApp.getActive();
   var tab = function (name) { return book.getSheetByName(name) || book.insertSheet(name); };
-  var list = tab('Feedback');
-  list.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight('bold');
-  list.setFrozenRows(1);
-  if (!list.getFilter()) list.getRange(1, 1, list.getMaxRows(), HEADERS.length).createFilter();
-  list.getRange(2, HEADERS.indexOf('Status') + 1, list.getMaxRows() - 1, 1)
+  var overview = tab('Overview');
+  PRODUCTS.forEach(function (product) { appTab(tab(APPS[product]), APPS[product]); });
+  overviewTab(overview);
+  screenshots();
+  var blank = book.getSheetByName('Sheet1');
+  if (blank && blank.getLastRow() === 0) book.deleteSheet(blank);
+  book.setActiveSheet(overview);
+}
+
+/** One app: what stands open at the top, then every piece of feedback, with Status, Fixed in and Notes to fill in. */
+function appTab(sheet, name) {
+  var from = HEAD + 1;
+  var rows = sheet.getMaxRows() - HEAD;
+  sheet.getRange('A1').setValue(name).setFontSize(16).setFontWeight('bold');
+  sheet.getRange('A2:H2').setValues([['Open problems', '', 'Ideas', '', 'Likes', '', 'Last received', '']]).setFontColor('#666666');
+  sheet.getRange('B2').setFormula('=COUNTIFS(E' + from + ':E,"Something broke",S' + from + ':S,"New")+COUNTIFS(E' + from + ':E,"Something broke",S' + from + ':S,"Looking")');
+  sheet.getRange('D2').setFormula('=COUNTIF(E' + from + ':E,"Idea")');
+  sheet.getRange('F2').setFormula('=COUNTIF(E' + from + ':E,"I like this")');
+  sheet.getRange('H2').setFormula('=IF(COUNT(A' + from + ':A)=0,"nothing yet",TEXT(MAX(A' + from + ':A),"yyyy-mm-dd hh:mm"))');
+  ['B2', 'D2', 'F2', 'H2'].forEach(function (at) { sheet.getRange(at).setFontWeight('bold').setFontColor('#000000').setHorizontalAlignment('left'); });
+  sheet.getRange(HEAD, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight('bold').setBackground('#1f1f1f').setFontColor('#ffffff');
+  sheet.setFrozenRows(HEAD);
+  if (!sheet.getFilter()) sheet.getRange(HEAD, 1, rows + 1, HEADERS.length).createFilter();
+  sheet.getRange(from, HEADERS.indexOf('Status') + 1, rows, 1)
     .setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(STATUSES, true).build());
-  list.getRange('A:A').setNumberFormat('yyyy-mm-dd hh:mm');
-  list.getRange('A:U').setVerticalAlignment('top');
-  list.setColumnWidth(6, 420);
-  list.getRange('F:F').setWrap(true);
+  sheet.getRange(from, 1, rows, 1).setNumberFormat('yyyy-mm-dd hh:mm');
+  sheet.getRange(from, 1, rows, HEADERS.length).setVerticalAlignment('top');
+  sheet.getRange(from, HEADERS.indexOf('Message') + 1, rows, 1).setWrap(true);
+  sheet.setColumnWidth(1, 130);
+  sheet.setColumnWidth(HEADERS.indexOf('Message') + 1, 420);
+}
 
-  var view = function (name, where) {
-    var sheet = tab(name);
-    sheet.clear();
-    sheet.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight('bold');
-    sheet.setFrozenRows(1);
-    sheet.getRange('A2').setFormula('=IFERROR(QUERY(Feedback!A2:U, "select * where ' + where + ' order by A desc", 0), "Nothing here yet")');
-    sheet.getRange('A:A').setNumberFormat('yyyy-mm-dd hh:mm');
-    sheet.setColumnWidth(6, 420);
-  };
-  view('Open problems', "E='Something broke' and (S='New' or S='Looking')");
-  view('Haul', "B='haul'");
-  view('Story Maker', "B='story-maker'");
-
-  var summary = tab('Summary');
-  summary.clear();
-  var block = function (at, title, formula) {
-    summary.getRange(at).setValue(title).setFontWeight('bold');
-    summary.getRange(at).offset(1, 0).setFormula('=IFERROR(' + formula + ', "Nothing yet")');
-  };
-  var open = "E='Something broke' and (S='New' or S='Looking')";
-  block('A1', 'Open problems by product and version', 'QUERY(Feedback!A2:U, "select B, C, count(R) where ' + open + ' group by B, C label count(R) \'Open\'", 0)');
-  block('E1', 'Open problems by system', 'QUERY(Feedback!A2:U, "select H, count(R) where ' + open + ' group by H label count(R) \'Open\'", 0)');
-  block('H1', 'Everything by product and type', 'QUERY(Feedback!A2:U, "select B, E, count(R) where B is not null group by B, E label count(R) \'Count\'", 0)');
-  block('L1', 'New in the last 7 days', 'COUNTIFS(Feedback!A2:A, ">="&(NOW()-7))');
-  book.setActiveSheet(list);
+/** All apps together: a line for each, then the open problems. Read only; change a Status on the app's own tab. */
+function overviewTab(sheet) {
+  sheet.clear();
+  var bold = function (row, values) { sheet.getRange(row, 1, 1, values.length).setValues([values]).setFontWeight('bold'); };
+  bold(1, ['App', 'Open problems', 'Ideas', 'Likes', 'Last received']);
+  PRODUCTS.forEach(function (product, i) {
+    var at = "='" + APPS[product] + "'!";
+    sheet.getRange(i + 2, 1, 1, 5).setFormulas([['="' + APPS[product] + '"', at + 'B2', at + 'D2', at + 'F2', at + 'H2']]);
+  });
+  var all = '{' + PRODUCTS.map(function (product) { return "'" + APPS[product] + "'!A" + (HEAD + 1) + ':U'; }).join(';') + '}';
+  var top = PRODUCTS.length + 3;
+  sheet.getRange(top, 1).setValue('Open problems by version and system').setFontWeight('bold');
+  sheet.getRange(top + 1, 1).setFormula('=IFERROR(QUERY(' + all + ', "select Col2, Col3, Col8, count(Col18) where ' + OPEN
+    + " group by Col2, Col3, Col8 label Col2 'App', Col3 'Version', Col8 'System', count(Col18) 'Open'\", 0), \"None open\")");
+  sheet.getRange(top, 7).setValue('Every open problem, newest first').setFontWeight('bold');
+  sheet.getRange(top + 1, 7).setFormula('=IFERROR(QUERY(' + all + ', "select Col1, Col2, Col3, Col6, Col7, Col19 where ' + OPEN
+    + " order by Col1 desc label Col1 'Received', Col2 'App', Col3 'Version', Col6 'Message', Col7 'Email', Col19 'Status'\", 0), \"None open\")");
+  sheet.getRange('G:G').setNumberFormat('yyyy-mm-dd hh:mm');
+  sheet.setColumnWidth(1, 160);
+  sheet.setColumnWidth(7, 130);
+  sheet.setColumnWidth(10, 420);
+  sheet.setFrozenRows(1);
 }

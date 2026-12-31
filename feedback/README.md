@@ -12,4 +12,5 @@ sheet (Extensions > Apps Script). Tests: `npm test`.
 
 After changing `Code.gs`: Deploy > Manage deployments > Edit > New version, so the address stays the same.
 
-Change a row's Status on the **Feedback** tab; the other tabs are read-only views of it.
+There is one tab for each app: its counts at the top, then its feedback, where you set Status, Fixed in and Notes.
+**Overview** shows all apps and every open problem; it is read only.

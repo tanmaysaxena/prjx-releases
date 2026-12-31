@@ -37,3 +37,31 @@ test('keeps only a JPEG of a sensible size', () => {
   assert.equal(read({ screenshot: '/9j/4AAQSkZJRg==' }).screenshot, '/9j/4AAQSkZJRg==');
   for (const screenshot of ['iVBORw0KGgo=', '/9j/<script>', '/9j/' + 'A'.repeat(2_100_001)]) assert.equal(read({ screenshot }).screenshot, '');
 });
+
+test('setup builds a tab for each app, and a post lands on its own', () => {
+  const written = [];
+  const sheets = new Map();
+  // Stands in for Google's objects: any method chains, and the few that answer are named.
+  const any = (name) => {
+    const proxy = new Proxy(function () {}, {
+      get: (_, key) => ({ getMaxRows: () => 1000, getLastRow: () => 0, getFilter: () => null }[key]
+        ?? (key === 'appendRow' ? (row) => written.push([name, row]) : () => proxy)),
+    });
+    return proxy;
+  };
+  const book = { getSheetByName: (n) => sheets.get(n) ?? null, insertSheet: (n) => (sheets.set(n, any(n)), sheets.get(n)), deleteSheet() {}, setActiveSheet() {} };
+  Object.assign(script, {
+    SpreadsheetApp: { getActive: () => book, newDataValidation: () => any('rule') },
+    DriveApp: { getFoldersByName: () => ({ hasNext: () => true, next: () => any('folder') }) },
+    LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
+    Utilities: { getUuid: () => 'abcdefgh-1' },
+    CacheService: { getScriptCache: () => ({ get: () => null, put() {} }) },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: () => null, setProperty() {} }) },
+    ContentService: { createTextOutput: (text) => ({ setMimeType: () => text }), MimeType: {} },
+  });
+  script.setup();
+  assert.deepEqual([...sheets.keys()], ['Overview', 'Haul', 'Story Maker', 'VLX', 'Shepherd X', 'Camo', 'FrameoRelay']);
+  const reply = script.doPost({ postData: { contents: JSON.stringify({ ...good, product: 'story-maker' }) } });
+  assert.equal(JSON.parse(reply).ok, true);
+  assert.equal(written[0][0], 'Story Maker');
+});
