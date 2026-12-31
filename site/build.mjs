@@ -241,8 +241,8 @@ export async function build() {
 <p>Questions: <a href="https://github.com/${SITE.repo}/issues">open an issue</a>. Last updated 31 December 2026.</p></section>`));
   write('privacy/analytics/', page('Privacy: visitor counting', 'What is counted on our websites and in our apps.', '../../', `<section><h1 class="ds-h1-section">Privacy: visitor counting</h1>
 <p>We count visits with Google Analytics, so that we know what is used and worth working on. Google processes it for us.</p>
-<h2>On the websites</h2><p>Only after you press Accept. Google then sets cookies and records the pages you open, your country (worked out from your network address), your browser and device, and these presses: a download, a game you open, a changelog, feedback and links that lead elsewhere. On a game’s page: that you started it, and whether you stayed 1, 5 or 15 minutes.</p>
-<p>Decline, and nothing is loaded from Google. To change your answer, clear this site’s data in your browser.</p>
+<h2>On the websites</h2><p>In Europe, only after you press Accept; elsewhere, from your first visit. Google sets cookies and records the pages you open, your country (worked out from your network address), your browser and device, and these presses: a download, a game you open, a changelog, feedback and links that lead elsewhere. On a game’s page: that you started it, and whether you stayed 1, 5 or 15 minutes.</p>
+<p>In Europe, decline and nothing is loaded from Google. To change your answer, clear this site’s data in your browser. Anywhere, blocking cookies or using Google’s <a href="https://tools.google.com/dlpage/gaoptout">opt-out add-on</a> stops it.</p>
 <h2>What we do not do</h2><p>No advertising, no selling, and nothing that names you.</p>
 <p>Questions: <a href="https://github.com/${SITE.repo}/issues">open an issue</a>. Last updated 31 December 2026.</p></section>`));
   write('privacy/feedback/', page('Privacy: feedback', 'What is sent with your feedback and where it goes.', '../../', `<section><h1 class="ds-h1-section">Privacy: feedback</h1>
