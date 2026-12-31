@@ -17,7 +17,7 @@ export const SITE = {
 const asset = (tag, file) => `https://github.com/${SITE.repo}/releases/download/${tag}/${file}`;
 const HAUL = 'haul-v0.39.3';
 const STORY = 'story-maker-v0.17.0';
-const VLX = 'vlx-v0.4.2';
+const VLX = 'vlx-v0.5.0';
 
 export const PRODUCTS = [
   {
@@ -73,8 +73,8 @@ export const PRODUCTS = [
     icon: 'play_circle',
     name: 'VLX',
     kind: 'app',
-    version: '0.4.2',
-    commits: { at: '0.4.2', count: 173 },
+    version: '0.5.0',
+    commits: { at: '0.5.0', count: 174 },
     status: 'Early release',
     line: 'Your videos, without the clutter.',
     pitch: 'A clean, fast media player for people who want to open a file and watch it.',
@@ -104,7 +104,7 @@ export const PRODUCTS = [
     ],
     story: 'Built with Tauri around the mpv video engine.',
     downloads: {
-      windows: { url: asset(VLX, 'VLX_0.4.2_x64-setup.exe'), note: 'Windows 10 or 11, 64-bit' },
+      windows: { url: asset(VLX, 'VLX_0.5.0_x64-setup.exe'), note: 'Windows 10 or 11, 64-bit' },
     },
     more: [
       { label: 'Third-party notices', url: asset(VLX, 'THIRD_PARTY_NOTICES.txt') },
