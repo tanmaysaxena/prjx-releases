@@ -13,7 +13,7 @@ export const SITE = {
 
 /** A file in this repo's own releases. */
 const asset = (tag, file) => `https://github.com/${SITE.repo}/releases/download/${tag}/${file}`;
-const HAUL = 'haul-v0.30.0';
+const HAUL = 'haul-v0.37.0';
 const STORY = 'story-maker-v0.15.1';
 const VLX = 'vlx-v0.4.1';
 
@@ -23,7 +23,7 @@ export const PRODUCTS = [
     icon: 'download',
     name: 'Haul',
     kind: 'app',
-    version: '0.30.0',
+    version: '0.37.0',
     commits: { at: '0.30.0', count: 85 },
     status: 'Early release',
     line: 'Downloads that finish, where you want them.',
@@ -60,11 +60,11 @@ export const PRODUCTS = [
     ],
     story: 'A Rust engine does the downloading; the window is Electron and React. A small browser extension hands downloads over, and cancels the browser’s copy only after Haul has saved its own.',
     downloads: {
-      windows: { url: asset(HAUL, 'Haul-0.30.0-win-x64.exe'), note: 'Windows 10 or 11, 64-bit' },
+      windows: { url: asset(HAUL, 'Haul-0.37.0-win-x64.exe'), note: 'Windows 10 or 11, 64-bit' },
       mac: { url: asset('haul-v0.28.0', 'Haul-0.28.0-mac-arm64.dmg'), note: 'Apple silicon · Beta' },
-      linux: { url: asset(HAUL, 'Haul-0.30.0-linux-x86_64.AppImage'), note: 'AppImage, 64-bit · Beta' },
+      linux: { url: asset(HAUL, 'Haul-0.37.0-linux-x86_64.AppImage'), note: 'AppImage, 64-bit · Beta' },
     },
-    more: [{ label: 'Debian package (.deb)', url: asset(HAUL, 'Haul-0.30.0-linux-amd64.deb') }, { label: 'Third-party notices', url: asset(HAUL, 'THIRD_PARTY_NOTICES.txt') }],
+    more: [{ label: 'Debian package (.deb)', url: asset(HAUL, 'Haul-0.37.0-linux-amd64.deb') }, { label: 'Third-party notices', url: asset(HAUL, 'THIRD_PARTY_NOTICES.txt') }],
   },
   {
     slug: 'vlx',
