@@ -119,12 +119,12 @@ const mark = (p, root) => (existsSync(`site/assets/icon-${p.slug}.svg`)
   ? `<img class="mark" src="${root}assets/icon-${p.slug}.svg" alt="" width="56" height="56">`
   : icon(p.icon));
 
-/** Up to three of its screens, laid over one another. A product without screens shows its symbol, large. */
+/** Up to three of an app's screens, laid over one another. A developer tool's card has no pictures. */
 const collage = (p, root) => {
-  const seen = [p.hero, ...(p.show ?? [])].filter(Boolean).slice(0, 3);
+  const seen = p.kind === 'app' ? [p.hero, ...(p.show ?? [])].filter(Boolean).slice(0, 3) : [];
   return seen.length
     ? `<div class="shots n${seen.length}" aria-hidden="true">${seen.map((s) => `<img class="${s.phone ? 'phone' : ''}" src="${root}assets/${esc(s.src ?? s.img)}" alt="" width="${s.size[0]}" height="${s.size[1]}" loading="lazy">`).join('')}</div>`
-    : `<div class="shots none" aria-hidden="true">${icon(p.icon)}</div>`;
+    : '';
 };
 
 /**

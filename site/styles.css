@@ -177,7 +177,8 @@ html { scroll-padding-top: var(--strip); }
   .shelf.cards > li { max-width: none; grid-column: auto; }
   .card.product { display: flex; flex-direction: column; padding: 0; text-align: left; }
   .product .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 22px 22px 0; }
-  .product .mark, .product .top .icon { width: 56px; height: 56px; margin: 0; }
+  .product .top .icon { width: 56px; height: 56px; margin: 0; }
+  .product .mark { width: 34px; height: 34px; }
   .product .ver { margin: 0; text-align: right; }
   .product .ver b { display: block; font-family: 'Jura', var(--font-body); font-size: 1.5rem; color: var(--color-content-primary); }
   .product .ver span { color: var(--color-content-secondary); letter-spacing: 0.18em; text-transform: uppercase; }
@@ -193,10 +194,7 @@ html { scroll-padding-top: var(--strip); }
   .shots img:nth-child(3) { left: 40%; top: 116px; }
   .shots.n1 img { width: 100%; left: 8%; top: 24px; }
   .shots img.phone { width: 30%; }
-  .shots.none { display: grid; place-items: center; background: color-mix(in srgb, var(--color-action-primary) 7%, transparent); }
-  .shots.none .icon { width: 112px; height: 112px; margin: 0; background: none; }
-  .shots.none .icon svg { width: 96px; height: 96px; }
-  .product .foot { position: relative; padding: 14px 22px; border-top: 1px solid var(--color-stroke-subtle); background: var(--color-surface-primary); }
+  .product .foot { position: relative; margin-top: auto; padding: 14px 22px; border-top: 1px solid var(--color-stroke-subtle); background: var(--color-surface-primary); }
   .chip { position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border: 0; font: inherit; font-size: var(--text-body-sm); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-action-primary-ink); background: var(--color-action-primary); }
   button.chip { cursor: pointer; }
   .icon { display: grid; place-items: center; width: 44px; height: 44px; margin: 0 auto 16px; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--color-action-primary) 12%, transparent); color: var(--color-action-primary); }
