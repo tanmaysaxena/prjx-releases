@@ -24,7 +24,7 @@ export const PRODUCTS = [
     name: 'Haul',
     kind: 'app',
     version: '0.37.0',
-    commits: { at: '0.30.0', count: 85 },
+    commits: { at: '0.37.0', count: 104 },
     status: 'Early release',
     line: 'Downloads that finish, where you want them.',
     pitch: 'Downloads, torrents and watching in one place, with storage that clears itself.',
