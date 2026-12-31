@@ -75,6 +75,11 @@ throwaway copy of its last commit, with the engine of the `vlx-engine-1` release
 `npm run check` fails if the feed and the page name different versions. Never edit the feed by hand: its signature would not fit.
 To withdraw a version, publish a newer one.
 
+## Adult sounds
+
+The public edition of Story Maker ships none (`editions/adult.mjs`), and publishing stops if the built app holds one.
+Should the owner decide to publish them, the app first needs an adult-content control that is off until a person turns it on.
+
 ## Haul's marketplace feeds
 
 `site/haul/feeds.json` is what Haul's marketplace lists. Each entry is an `id` (lower case, digits, hyphens), `name`, `category`,

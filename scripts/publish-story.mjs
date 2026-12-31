@@ -6,6 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { moveCommits } from './commits.mjs';
+import { isAdult } from '../editions/adult.mjs';
 import { localSigns, publicNotes } from './public-only.mjs';
 
 const version = process.argv[2];
@@ -63,6 +64,10 @@ const signs = localSigns({
   'the update list': list, 'app-update.yml': feeds, 'the release notes': readFileSync(notes, 'utf8'),
 });
 if (signs.length) throw new Error(`Not published:\n${signs.join('\n')}`);
+// Checked again on the built app itself: what is in it is what people get.
+const library = path.join(app_, 'resources', 'library');
+const adult = readdirSync(library, { recursive: true }).map((f) => `library/${f.replaceAll('\\', '/')}`).filter((f) => f !== 'library/taxonomy.json' && isAdult(f, f.endsWith('.json') ? JSON.parse(readFileSync(path.join(app_, 'resources', f), 'utf8')) : {}));
+if (adult.length) throw new Error(`Not published: ${adult.length} adult sounds are in the build, such as ${adult.slice(0, 3).join(', ')}`);
 
 const page = path.join(site, 'site', 'products.mjs');
 const before = readFileSync(page, 'utf8');

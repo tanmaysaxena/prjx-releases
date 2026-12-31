@@ -2,13 +2,14 @@
 //   node editions/story-maker.mjs <path to Story Maker> <empty output folder>
 // Rules:
 //   1. Only sounds whose own record says CC0 are copied. Anything unverified, or licensed for use but not for
-//      sharing inside a tool, is left out.
+//      sharing inside a tool, is left out. So is every adult sound, whatever its licence (adult.mjs).
 //   2. The walkthrough runs on shepherd-x (MIT) in place of Shepherd.js (AGPL-3.0).
 //   3. It says it is the public edition, so it updates from the download site and not from the owner's own folder.
 // Nothing else changes.
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
+import { cleanTaxonomy, isAdult } from './adult.mjs';
 
 const [source, target] = process.argv.slice(2).map((p) => resolve(p));
 if (!source || !target) throw new Error('usage: node editions/story-maker.mjs <Story Maker> <empty output folder>');
@@ -39,14 +40,15 @@ read(code).forEach((bytes, i) => put(code[i], bytes));
 // Rule 1: an allow list, so a sound with a missing or new kind of licence stays out.
 const records = all.filter((f) => f.startsWith('library/') && f.endsWith('.json') && f.split('/').length > 2);
 const contents = read(records);
-const kept = records.filter((f, i) => { const r = JSON.parse(contents[i]); return (r.licence ?? r.license) === 'CC0'; });
+const kept = records.filter((f, i) => { const r = JSON.parse(contents[i]); return (r.licence ?? r.license) === 'CC0' && !isAdult(f, r); });
 const stems = new Set(kept.map((f) => f.slice(0, -'.json'.length)));
 const sounds = all.filter((f) => f.startsWith('library/') && (f === 'library/taxonomy.json' || stems.has(f.replace(/\.[^./]+$/, ''))));
 for (let i = 0; i < sounds.length; i += 400) {
   const batch = sounds.slice(i, i + 400);
   read(batch).forEach((bytes, j) => put(batch[j], bytes));
 }
-console.log(`sounds: ${kept.length} of ${records.length} kept (CC0 only)`);
+put('library/taxonomy.json', Buffer.from(`${JSON.stringify(cleanTaxonomy(JSON.parse(readFileSync(join(target, 'library/taxonomy.json'), 'utf8'))), null, 2)}\n`));
+console.log(`sounds: ${kept.length} of ${records.length} kept (CC0, nothing adult)`);
 
 // Rule 2: the same tour, on shepherd-x. Every replacement must find its text, or the build stops.
 function change(file, from, to) {
