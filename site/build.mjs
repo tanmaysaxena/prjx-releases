@@ -199,11 +199,12 @@ export async function build() {
   // Asked for by the Chrome Web Store. The same words as docs/privacy-extension.md in Haul's own repository.
   write('haul/privacy/', page('Privacy: Haul capture', 'What the Haul capture browser extension reads and where it goes.', '../../', `<section><h1 class="ds-h1-section">Privacy: Haul capture</h1>
 <p>Haul capture hands downloads from your browser to the Haul app on the same computer.</p>
-<h2>What it reads</h2><p>Only to do that: the address of a file or video you download, the page it came from, the page’s title and tags, your browser’s user agent, and the cookies for the file’s site so a signed-in download works. It also notices which video files a page loads, to offer them.</p>
+<h2>What it reads</h2><p>Only to do that: the address of a file or video you download, the page it came from, the page’s title and tags, your browser’s user agent, and the cookies for the file’s site so a signed-in download works. It also notices which video files a page loads, to offer them: it looks at the first few hundred characters of what the page’s own player fetches, to tell whether that is a video’s playlist, and keeps only the address if it is. It reads a page’s links when you ask to download all of them, and its rating label to tell whether the site is marked adult.</p>
 <h2>Where it goes</h2><p>Only to the Haul app on your computer. The extension sends nothing to us or to anyone else. Haul then fetches the file from the site it came from.</p>
 <h2>What is kept</h2><p>Your settings, in the browser. Haul keeps your list of downloads on your computer.</p>
 <p>No selling, advertising, analytics or remote code.</p>
-<p>Questions: <a href="https://github.com/${SITE.repo}/issues">open an issue</a>. Last updated 25 December 2026.</p></section>`));
+<p>Haul capture’s use of information received from Chrome APIs complies with the Chrome Web Store User Data Policy, including the Limited Use requirements.</p>
+<p>Questions: <a href="https://github.com/${SITE.repo}/issues">open an issue</a>. Last updated 31 December 2026.</p></section>`));
   // Tailwind builds Camo's stylesheet and the page layout into one file.
   const tailwind = createRequire(import.meta.url).resolve('@tailwindcss/cli/package.json').replace('package.json', 'dist/index.mjs');
   execFileSync(process.execPath, [tailwind, '-i', 'site/styles.css', '-o', `${OUT}/styles.css`, '--minify'], { stdio: ['ignore', 'ignore', 'inherit'] });
