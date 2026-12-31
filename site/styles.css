@@ -194,12 +194,15 @@ html { scroll-padding-top: var(--strip); }
   .shots img:nth-child(3) { left: 40%; top: 116px; }
   .shots.n1 img { width: 100%; left: 8%; top: 24px; }
   .shots img.phone { width: 30%; }
-  .product .foot { position: relative; margin-top: auto; padding: 6px 22px; border-top: 1px solid var(--color-stroke-subtle); background: var(--color-surface-primary); }
-  .chip { position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; border: 0; font: inherit; font-size: var(--text-body-sm); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-action-primary); background: none; }
-  button.chip { cursor: pointer; }
+  .product .foot { position: relative; margin-top: auto; padding: 0; border-top: 1px solid var(--color-stroke-subtle); background: var(--color-surface-primary); }
+  .chip { position: relative; z-index: 2; display: flex; align-items: center; gap: 0.6px; min-height: 56px; padding: 0 22px; border: 0; font: inherit; font-size: var(--text-body-sm); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-action-primary); background: none; }
+  /* The whole last row of a card opens the changelog. */
+  button.chip { width: 100%; cursor: pointer; }
+  button.chip:focus-visible { outline-offset: -4px; }
   /* The arrow is the owner's picture, used as a shape: green like the words, white under the pointer. */
   .chip .out { width: 20px; height: 20px; background: var(--color-action-primary); mask: url('assets/arrow-outward.png') center / contain no-repeat; }
   button.chip:hover .out, button.chip:focus-visible .out { background: #fff; }
+  button.chip:hover .word, button.chip:focus-visible .word { background: linear-gradient(90deg, var(--color-action-primary), #fff); background-clip: text; color: transparent; }
   .icon { display: grid; place-items: center; width: 44px; height: 44px; margin: 0 auto 16px; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--color-action-primary) 12%, transparent); color: var(--color-action-primary); }
   .icon svg { width: 24px; height: 24px; fill: currentColor; }
   .highlights .card { border-color: color-mix(in srgb, var(--color-action-primary) 35%, transparent); }

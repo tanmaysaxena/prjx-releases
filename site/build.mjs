@@ -134,7 +134,7 @@ const collage = (p, root) => {
 const productCard = (p, root, stats, versions) => {
   const href = `${root}${p.slug}/`;
   const foot = versions?.length
-    ? `<button class="chip" type="button" data-log="${p.slug}" aria-haspopup="dialog">Changelog<span class="sr"> of ${esc(p.name)}</span><i class="out" aria-hidden="true"></i></button>`
+    ? `<button class="chip" type="button" data-log="${p.slug}" aria-haspopup="dialog"><span class="word">Changelog</span><span class="sr"> of ${esc(p.name)}</span><i class="out" aria-hidden="true"></i></button>`
     : '<span class="chip" aria-hidden="true">Open<i class="out"></i></span>';
   return card(`<div class="top">${mark(p, root)}<p class="ver">${p.version ? `<b>v${esc(p.version)}</b>` : ''}<span class="ds-cap-label">${esc(p.status)}</span></p></div>
 <h3 class="name"><a class="stretch" href="${href}">${esc(p.name)}</a></h3>${statsLine(stats[p.slug])}
