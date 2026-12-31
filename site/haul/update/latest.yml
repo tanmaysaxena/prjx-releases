@@ -1,8 +1,8 @@
-version: 0.37.0
+version: 0.39.1
 files:
-  - url: https://github.com/tanmaysaxena/prjx-releases/releases/download/haul-v0.37.0/Haul-0.37.0-win-x64.exe
-    sha512: mImca8tmiERi5Gdyv7wEg07TAgd+QKEX4yfTC3Rzmra4L/FHpj2pNg5U5T+W86Rj8Ov6M8f93rZHnfBK2O+qAg==
-    size: 119026572
-path: https://github.com/tanmaysaxena/prjx-releases/releases/download/haul-v0.37.0/Haul-0.37.0-win-x64.exe
-sha512: mImca8tmiERi5Gdyv7wEg07TAgd+QKEX4yfTC3Rzmra4L/FHpj2pNg5U5T+W86Rj8Ov6M8f93rZHnfBK2O+qAg==
-releaseDate: '2026-12-31T04:57:02.516Z'
+  - url: https://github.com/tanmaysaxena/prjx-releases/releases/download/haul-v0.39.1/Haul-0.39.1-win-x64.exe
+    sha512: vTx9pzE8uMLkiD8IQeKhEdei/+iJtvlUONK83dZQBpaCVXz9tBFZ615IJC2mJVriGCCqAo+/XzJolwHeGtWqbw==
+    size: 119025721
+path: https://github.com/tanmaysaxena/prjx-releases/releases/download/haul-v0.39.1/Haul-0.39.1-win-x64.exe
+sha512: vTx9pzE8uMLkiD8IQeKhEdei/+iJtvlUONK83dZQBpaCVXz9tBFZ615IJC2mJVriGCCqAo+/XzJolwHeGtWqbw==
+releaseDate: '2026-12-31T14:03:44.363Z'
