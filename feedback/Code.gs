@@ -14,7 +14,7 @@ var COLOURS = { 'Something broke': '#f4c7c3', Idea: '#c9daf8', 'I like this': '#
 var OFTEN = { once: 'Once', sometimes: 'Sometimes', every: 'Every time' };
 var HEAD = 4; // the row of column names on an app's tab; its summary sits above, its feedback below
 var HEADERS = ['Received', 'Product', 'Version', 'Build', 'Type', 'Message', 'Email', 'OS', 'OS version', 'CPU', 'Language',
-  'Screen', 'Where', 'Install ID', 'App facts', 'Errors', 'Screenshot', 'ID', 'Status', 'Fixed in', 'Notes', 'How often', 'Sites'];
+  'Screen', 'Where', 'Install ID', 'App facts', 'Errors', 'Screenshot', 'ID', 'Status', 'Fixed in', 'Notes', 'How often', 'Sites', 'When it failed'];
 var MAX_SCREENSHOT = 2100000; // base64 characters: about 1.5 MB of picture
 
 /** name@domain.tld, with no spaces, doubled dots or dot at an end. The format only: a mailbox cannot be checked. */
@@ -27,6 +27,12 @@ function validEmail(email) {
 function cell(value, max) {
   var text = String(value === undefined || value === null ? '' : value).slice(0, max || 200);
   return /^[=+\-@\t\r]/.test(text) ? "'" + text : text;
+}
+
+/** Only a JPEG, in plain base64, of a sensible size; otherwise nothing. */
+function jpeg(value) {
+  var shot = typeof value === 'string' ? value : '';
+  return shot.length <= MAX_SCREENSHOT && /^\/9j\/[A-Za-z0-9+\/]+={0,2}$/.test(shot) ? shot : '';
 }
 
 /** What to store for one post: { row, screenshot, installId }, { ignore: true } for a robot, or { error }. */
@@ -43,9 +49,6 @@ function read(body, now, id) {
   var email = typeof data.email === 'string' ? data.email.trim() : '';
   if (!validEmail(email)) return { error: 'That email address does not look right.' };
   var system = data.system || {};
-  var shot = typeof data.screenshot === 'string' ? data.screenshot : '';
-  // Only a JPEG, in plain base64.
-  if (shot && (shot.length > MAX_SCREENSHOT || !/^\/9j\/[A-Za-z0-9+\/]+={0,2}$/.test(shot))) shot = '';
   var errors = Array.isArray(data.errors) ? data.errors.slice(0, 40).join('\n') : '';
   var installId = cell(data.installId, 64);
   var often = Object.prototype.hasOwnProperty.call(OFTEN, data.often) ? OFTEN[data.often] : '';
@@ -54,11 +57,12 @@ function read(body, now, id) {
     .filter(function (site) { return typeof site === 'string' && site.length <= 100 && /^[a-z0-9.\-\[\]:]+$/i.test(site); })
     .map(function (site) { return 'https://' + site; }).join('\n');
   return {
-    screenshot: shot,
+    screenshot: jpeg(data.screenshot),
+    failure: jpeg(data.failureScreenshot),
     installId: installId,
     row: [now, data.product, cell(data.version, 30), cell(data.build, 20), TYPES[data.type], cell(message, 4000), cell(email, 254),
       cell(system.os, 40), cell(system.osVersion, 60), cell(system.arch, 20), cell(system.language, 20), cell(system.screen, 40),
-      cell(data.where, 80), installId, cell(data.facts ? JSON.stringify(data.facts) : '', 6000), cell(errors, 8000), '', id, 'New', '', '', often, sites],
+      cell(data.where, 80), installId, cell(data.facts ? JSON.stringify(data.facts) : '', 6000), cell(errors, 8000), '', id, 'New', '', '', often, sites, ''],
   };
 }
 
@@ -97,10 +101,11 @@ function doPost(e) {
     if (got.ignore) return answer({ ok: true });
     if (got.error) return answer({ ok: false, error: got.error });
     if (!allowed(got.installId)) return answer({ ok: false, error: 'Too much at once. Try again in a little while.', later: true });
-    if (got.screenshot) {
-      var file = screenshots().createFile(Utilities.newBlob(Utilities.base64Decode(got.screenshot), 'image/jpeg', id + '.jpg'));
-      got.row[HEADERS.indexOf('Screenshot')] = file.getUrl();
-    }
+    [['Screenshot', got.screenshot, ''], ['When it failed', got.failure, '-failed']].forEach(function (picture) {
+      if (!picture[1]) return;
+      var file = screenshots().createFile(Utilities.newBlob(Utilities.base64Decode(picture[1]), 'image/jpeg', id + picture[2] + '.jpg'));
+      got.row[HEADERS.indexOf(picture[0])] = file.getUrl();
+    });
     SpreadsheetApp.getActive().getSheetByName(APPS[got.row[1]]).appendRow(got.row);
     return answer({ ok: true, id: id });
   } finally {

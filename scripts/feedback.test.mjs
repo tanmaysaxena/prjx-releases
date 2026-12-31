@@ -33,6 +33,11 @@ test('nothing sent can run as a formula', () => {
   for (const value of row) assert.doesNotMatch(String(value), /^[=+\-@]/);
 });
 
+test('takes the picture from when it failed too', () => {
+  assert.equal(read({ failureScreenshot: '/9j/4AAQ' }).failure, '/9j/4AAQ');
+  assert.equal(read({ failureScreenshot: '<x>' }).failure, '');
+});
+
 test('keeps how often, and site names only', () => {
   const at = (name) => script.HEADERS.indexOf(name);
   const { row } = read({ often: 'every', sites: ['example.com', 'https://a.com/x?token=1', '=1', 5] });
