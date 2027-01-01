@@ -47,7 +47,7 @@ async function ask(repo, { get, token, warn }) {
 export async function fetchStats(products, { get = fetch, token = process.env.GITHUB_TOKEN, warn = console.warn } = {}) {
   const lists = new Map();
   const list = (repo) => lists.get(repo) ?? lists.set(repo, ask(repo, { get, token, warn })).get(repo);
-  return Object.fromEntries(await Promise.all(products.map(async (p) => [p.slug, statsOf(p, await list(releaseOf(p).repo))])));
+  return Object.fromEntries(await Promise.all(products.map(async (p) => [p.slug, p.version ? statsOf(p, await list(releaseOf(p).repo)) : {}])));
 }
 
 const count = (n, word) => `${n.toLocaleString('en-US')} ${word}${n === 1 ? '' : 's'}`;

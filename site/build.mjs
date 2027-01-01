@@ -79,12 +79,12 @@ export const page = (title, description, root, body) => `<!doctype html>
 <body>
 <p class="strip">${esc(SITE.announcement)}</p>
 <div class="progress" aria-hidden="true"></div>
-<header><a class="brand" href="${root}">${esc(SITE.name)}</a><nav><a href="${root}#apps">Apps</a><a href="${root}#tools">Developer tools</a></nav></header>
+<header><a class="brand" href="${root}">${esc(SITE.name)}</a><nav><a href="${root}#apps">Apps</a><a href="${root}#web">Web apps</a><a href="${root}#tools">Developer tools</a></nav></header>
 <main>
 ${body}
 </main>
 <footer>
-<p>Apps are free for personal use. <a href="${root}licence/">Licence</a> · <a href="${issue('business-licence', 'Business licence: ')}">Ask for a business licence</a> · <a href="${issue('bug', 'Problem: ')}">Report a problem</a></p>
+<p>Desktop apps are free for personal use. <a href="${root}licence/">Licence</a> · <a href="${issue('business-licence', 'Business licence: ')}">Ask for a business licence</a> · <a href="${issue('bug', 'Problem: ')}">Report a problem</a></p>
 <p>Made by Tanmay Saxena · <a href="https://tanmaysaxena.framer.website">tanmaysaxena.framer.website</a> · <a href="https://github.com/tanmaysaxena">GitHub</a></p>
 </footer>
 ${['gsap', 'ScrollTrigger', 'SplitText'].map((n) => `<script src="${root}js/${n}.min.js" defer></script>`).join('')}<script src="${root}motion.js?v=${VERSION}" type="module"></script><script src="${root}feedback.js?v=${VERSION}" type="module"></script>${SITE.analytics ? `<script>window.PRJX_ANALYTICS_ID=${JSON.stringify(SITE.analytics)}</script><script src="${root}analytics.js?v=${VERSION}" defer></script>` : ''}
@@ -122,7 +122,7 @@ const mark = (p, root) => (existsSync(`site/assets/icon-${p.slug}.svg`)
 
 /** Up to three of an app's screens, laid over one another. A developer tool's card has no pictures. */
 const collage = (p, root) => {
-  const seen = p.kind === 'app' ? [p.hero, ...(p.show ?? [])].filter(Boolean).slice(0, 3) : [];
+  const seen = p.kind === 'app' || p.kind === 'web' ? [p.hero, ...(p.show ?? [])].filter(Boolean).slice(0, 3) : [];
   return seen.length
     ? `<div class="shots n${seen.length}" aria-hidden="true">${seen.map((s) => `<img class="${s.phone ? 'phone' : ''}" src="${root}assets/${esc(s.src ?? s.img)}" alt="" width="${s.size[0]}" height="${s.size[1]}" loading="lazy">`).join('')}</div>`
     : '';
@@ -151,6 +151,8 @@ const pairs = (list, extra = '') => `<ul class="cards${extra}">${list.map(([t, d
 export function home(stats = {}, logs = {}) {
   return page(`${SITE.name}: ${SITE.tagline}`, SITE.intro, './', `<section class="hero center"><h1 class="ds-display-hero split">${esc(SITE.tagline)}</h1><p class="intro">${esc(SITE.intro)}</p></section>
 <section id="apps">${heading('Apps')}${cards('app', './', stats, logs)}</section>
+<section id="web">${heading('Web apps')}<p class="why">Nothing to install: they open in your browser.</p>${cards('web', './', stats, logs)}</section>
+<section id="data">${heading('Scripture data behind Omni')}${cards('data', './', stats, logs)}</section>
 <section id="tools">${heading('Developer tools')}<p class="why">Skills packages are free forever for individuals and noncommercial use.</p>${cards('tool', './', stats, logs)}</section>
 ${PRODUCTS.filter((p) => logs[p.slug]?.length).map((p) => logDialog(p, logs[p.slug])).join('')}`);
 }
@@ -198,8 +200,10 @@ const feedback = (p) => (FEEDBACK_URL ? `<section class="story">${heading('Tell 
 
 export function product(p, stats = {}, versions = []) {
   const soon = p.status === 'Coming soon';
+  const visit = p.kind === 'web' || p.kind === 'data';
   const get = (p.kind === 'app'
     ? downloads(p)
+    : visit ? `<div class="row"><a class="btn primary" href="${esc(p.link.url)}">${esc(p.link.label)}</a></div>`
     : `<pre><code>${esc(p.install)}</code></pre><div class="row"><a class="btn primary" href="${esc(p.link.url)}">${esc(p.link.label)}</a></div>`)
     + (versions.length ? `<p class="log-line">${logButton(p)}</p>` : '');
   return page(`${p.name}: ${p.line}`, p.pitch, '../', `<section class="hero center">
@@ -217,8 +221,8 @@ ${rows(p)}
 <section class="story">${heading('How it is built')}<p class="line lit">${esc(p.story)}</p></section>
 ${p.kind === 'app' && !soon ? installGuide(p) : ''}
 ${p.licence ? `<section class="story">${heading('Licence')}<p>${esc(p.licence)}</p></section>` : ''}
-<section class="cta card card-fx">${icon(soon ? 'schedule' : 'download')}<h2 class="ds-h1-section split">${soon ? 'Want it when it lands?' : 'Ready to try it?'}</h2>${soon ? `<div class="row"><a class="btn primary" href="${issue('interest', `Tell me when ${p.name} is ready`)}">Register interest</a></div>` : get}</section>
-${feedback(p)}
+<section class="cta card card-fx">${icon(soon ? 'schedule' : visit ? 'open_in_new' : 'download')}<h2 class="ds-h1-section split">${soon ? 'Want it when it lands?' : 'Ready to try it?'}</h2>${soon ? `<div class="row"><a class="btn primary" href="${issue('interest', `Tell me when ${p.name} is ready`)}">Register interest</a></div>` : get}</section>
+${visit ? '' : feedback(p)}
 ${versions.length ? logDialog(p, versions) : ''}`);
 }
 

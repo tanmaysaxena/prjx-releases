@@ -53,5 +53,5 @@ async function releasesOf(repo, { get, token, warn }) {
 export async function fetchChangelogs(products, { get = fetch, token = process.env.GITHUB_TOKEN, warn = console.warn } = {}) {
   const asked = new Map();
   const releases = (repo) => asked.get(repo) ?? asked.set(repo, releasesOf(repo, { get, token, warn })).get(repo);
-  return Object.fromEntries(await Promise.all(products.map(async (p) => [p.slug, versionsOf(p, await releases(sourceOf(p).repo))])));
+  return Object.fromEntries(await Promise.all(products.map(async (p) => [p.slug, p.version ? versionsOf(p, await releases(sourceOf(p).repo)) : []])));
 }

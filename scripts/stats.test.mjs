@@ -67,5 +67,6 @@ test('the cards and the product pages show them', () => {
 });
 
 test('every product has a count for the version on its page', () => {
-  for (const p of PRODUCTS) assert.ok(p.commits?.at === p.version && Number.isInteger(p.commits.count) && p.commits.count > 0, `${p.slug}: commits`);
+  // Web apps and data collections release no versions.
+  for (const p of PRODUCTS.filter((x) => x.version)) assert.ok(p.commits?.at === p.version && Number.isInteger(p.commits.count) && p.commits.count > 0, `${p.slug}: commits`);
 });
