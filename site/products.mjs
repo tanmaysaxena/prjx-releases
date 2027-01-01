@@ -15,7 +15,7 @@ export const SITE = {
 
 /** A file in this repo's own releases. */
 const asset = (tag, file) => `https://github.com/${SITE.repo}/releases/download/${tag}/${file}`;
-const HAUL = 'haul-v0.39.3';
+const HAUL = 'haul-v0.40.1';
 const STORY = 'story-maker-v0.18.1';
 const VLX = 'vlx-v0.5.0';
 
@@ -25,8 +25,8 @@ export const PRODUCTS = [
     icon: 'download',
     name: 'Haul',
     kind: 'app',
-    version: '0.39.3',
-    commits: { at: '0.39.3', count: 121 },
+    version: '0.40.1',
+    commits: { at: '0.40.1', count: 125 },
     status: 'Early release',
     line: 'Downloads that finish, where you want them.',
     pitch: 'Downloads, torrents and watching in one place, with storage that clears itself.',
@@ -62,7 +62,7 @@ export const PRODUCTS = [
     ],
     story: 'A Rust engine does the downloading; the window is Electron and React. A small browser extension hands downloads over, and cancels the browser’s copy only after Haul has saved its own.',
     downloads: {
-      windows: { url: asset(HAUL, 'Haul-0.39.3-win-x64.exe'), note: 'Windows 10 or 11, 64-bit' },
+      windows: { url: asset(HAUL, 'Haul-0.40.1-win-x64.exe'), note: 'Windows 10 or 11, 64-bit' },
       mac: { url: asset('haul-v0.28.0', 'Haul-0.28.0-mac-arm64.dmg'), note: 'Apple silicon · Beta' },
       linux: { url: asset('haul-v0.37.0', 'Haul-0.37.0-linux-x86_64.AppImage'), note: 'AppImage, 64-bit · Beta' },
     },
