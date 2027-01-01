@@ -187,6 +187,7 @@ html { scroll-padding-top: var(--strip); }
   .product .stretch::after { content: ''; position: absolute; inset: 0; z-index: 1; }
   /* Its facts, a row each; the rows are kept where one is not known, so that the screens line up. */
   .product .stats { display: flex; flex-direction: column; align-items: flex-start; gap: 0; margin: 0 22px 18px; min-height: 4.5em; color: var(--color-content-secondary); }
+  .product .blurb span { white-space: normal; }
   .shots { position: relative; height: 230px; margin-top: auto; overflow: hidden; }
   .shots img { position: absolute; width: 78%; height: auto; border: 1px solid var(--color-stroke-hard); box-shadow: -8px 8px 24px rgb(0 0 0 / 0.6); }
   .shots img:nth-child(1) { left: 6%; top: 8px; }

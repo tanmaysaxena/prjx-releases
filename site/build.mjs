@@ -137,8 +137,8 @@ const productCard = (p, root, stats, versions) => {
   const foot = versions?.length
     ? `<button class="chip" type="button" data-log="${p.slug}" aria-haspopup="dialog"><span class="word">Changelog</span><span class="sr"> of ${esc(p.name)}</span><i class="out" aria-hidden="true"></i></button>`
     : '<span class="chip" aria-hidden="true">Open<i class="out"></i></span>';
-  return card(`<div class="top">${mark(p, root)}<p class="ver">${p.version ? `<b>v${esc(p.version)}</b>` : ''}<span class="ds-cap-label">${esc(p.status)}</span></p></div>
-<h3 class="name"><a class="stretch" href="${href}">${esc(p.name)}</a></h3>${statsLine(stats[p.slug])}
+  return card(`<div class="top">${mark(p, root)}<p class="ver">${p.version ? `<b>v${esc(p.version)}</b>` : ''}${p.status ? `<span class="ds-cap-label">${esc(p.status)}</span>` : ''}</p></div>
+<h3 class="name"><a class="stretch" href="${href}">${esc(p.name)}</a></h3>${p.card ? `<p class="stats blurb"><span>${esc(p.card)}</span></p>` : statsLine(stats[p.slug])}
 ${collage(p, root)}
 <div class="foot">${foot}</div>`, '', ' linked product');
 };
@@ -208,7 +208,7 @@ export function product(p, stats = {}, versions = []) {
     + (versions.length ? `<p class="log-line">${logButton(p)}</p>` : '');
   return page(`${p.name}: ${p.line}`, p.pitch, '../', `<section class="hero center">
 <h1 class="ds-display-hero split">${esc(p.name)}</h1>
-<span class="tag ds-cap-label${soon ? ' off' : ''}">${esc(p.status)}${p.version ? ` · ${esc(p.version)}` : ''}</span><p class="line">${esc(p.line)}</p><p>${esc(p.pitch)}</p>${statsLine(stats)}
+${p.status ? `<span class="tag ds-cap-label${soon ? ' off' : ''}">${esc(p.status)}${p.version ? ` · ${esc(p.version)}` : ''}</span>` : ''}<p class="line">${esc(p.line)}</p><p>${esc(p.pitch)}</p>${statsLine(stats)}
 ${get}
 ${p.market && hasMarketplace() ? `<p class="allow"><a href="${esc(p.market.url)}">${esc(p.market.label)}</a></p>` : ''}
 ${soon ? `<p class="more"><a href="${issue('interest', `Tell me when ${p.name} is ready`)}">Ask to be told when it is ready</a></p>` : ''}

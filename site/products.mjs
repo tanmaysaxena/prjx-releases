@@ -232,7 +232,8 @@ export const PRODUCTS = [
     name: 'Mindfarm',
     kind: 'web',
     status: 'Alpha',
-    line: 'Your thoughts deserve wings.',
+    line: 'The AI enabled notes log to supercharge human thoughts.',
+    card: 'The AI enabled notes log to supercharge human thoughts.',
     pitch: 'Speak or type a thought as it comes. Mindfarm keeps your words, and grows them into something you can use.',
     hero: { src: 'mindfarm-home.png', alt: 'Mindfarm’s opening screen: “the wings of AI, your thoughts deserve” above a glowing green dandelion', size: [1264, 720], note: 'Mindfarm’s opening screen.' },
     features: [
@@ -254,7 +255,8 @@ export const PRODUCTS = [
     name: 'Omni',
     kind: 'web',
     status: 'Beta',
-    line: 'Scripture across faiths, in one reader.',
+    line: 'A multi-faith free scripture reader with a catalog of 82 books',
+    card: 'A multi-faith free scripture reader with a catalog of 82 books',
     pitch: 'Read Christian, Islamic and Hindu scripture in one calm place. No sign-in needed to read.',
     hero: { src: 'omni-reading.png', alt: 'Omni showing John chapter 3, with the list of books and chapters beside it', size: [1280, 720], note: 'Omni’s reader, as a visitor sees it.' },
     show: [
@@ -276,8 +278,9 @@ export const PRODUCTS = [
     icon: 'menu_book',
     name: 'Hindu scriptures',
     kind: 'data',
-    status: 'Public on GitHub',
-    line: 'Seven texts as plain JSON.',
+    status: '',
+    line: 'Scripture catalog for the faith Hinduism, available to use in your faith focused products',
+    card: 'Scripture catalog for the faith Hinduism, available to use in your faith focused products',
     pitch: 'The Hindu texts the Omni reader loads, one file for each book.',
     features: [
       ['Seven books', 'Bhagavad Gita, Tirukkural, Hanuman Chalisa, Yoga Sutras, Yajur Veda, Isha and Mandukya Upanishads.', 'menu_book'],
@@ -285,6 +288,7 @@ export const PRODUCTS = [
     ],
     uses: [['Seeing how Omni works', 'The same files the reader loads.', 'travel_explore']],
     story: 'Gathered and reshaped for Omni. The translations belong to their authors.',
+    licence: 'The file format and arrangement are licensed under CC BY 4.0, by Tanmay Saxena. The scripture texts, translations and commentary are not covered and keep their own rights.',
     link: { label: 'View on GitHub', url: 'https://github.com/tanmaysaxena/omni-hindu-scriptures' },
   },
   {
@@ -292,8 +296,9 @@ export const PRODUCTS = [
     icon: 'menu_book',
     name: 'Islamic scriptures',
     kind: 'data',
-    status: 'Public on GitHub',
-    line: 'Quran, hadith and commentary as plain JSON.',
+    status: '',
+    line: 'Scripture catalog for the faith Islam, available to use in your faith focused products',
+    card: 'Scripture catalog for the faith Islam, available to use in your faith focused products',
     pitch: 'The Islamic texts made for the Omni reader, one file for each collection.',
     features: [
       ['Quran', 'English, Hindi and Arabic.', 'menu_book'],
@@ -302,6 +307,7 @@ export const PRODUCTS = [
     ],
     uses: [['Seeing how Omni works', 'The files behind the reader’s Islamic shelves.', 'travel_explore']],
     story: 'Gathered and reshaped for Omni. The translations belong to their authors.',
+    licence: 'The file format and arrangement are licensed under CC BY 4.0, by Tanmay Saxena. The scripture texts, translations and commentary are not covered and keep their own rights.',
     link: { label: 'View on GitHub', url: 'https://github.com/tanmaysaxena/omni-islam-scriptures-' },
   },
 ];
