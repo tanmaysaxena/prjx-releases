@@ -1,8 +1,8 @@
-version: 0.18.1
+version: 0.19.0
 files:
-  - url: https://github.com/tanmaysaxena/prjx-releases/releases/download/story-maker-v0.18.1/Story-Maker-0.18.1-win.exe
-    sha512: T81QH8s8c/568JPP0krvoga8Wbz+Hd6hyzs2qx371bKPtRB1nKRA0SSXCUQi098PByd6upwrPtq9dBYmTQy8GA==
-    size: 433063014
-path: https://github.com/tanmaysaxena/prjx-releases/releases/download/story-maker-v0.18.1/Story-Maker-0.18.1-win.exe
-sha512: T81QH8s8c/568JPP0krvoga8Wbz+Hd6hyzs2qx371bKPtRB1nKRA0SSXCUQi098PByd6upwrPtq9dBYmTQy8GA==
-releaseDate: '2027-01-01T01:59:13.583Z'
+  - url: https://github.com/tanmaysaxena/prjx-releases/releases/download/story-maker-v0.19.0/Story-Maker-0.19.0-win.exe
+    sha512: DGWGmFFyl3D+7CnfDyNnG99G92Be4KE0WjbSFPRzym4Dtc7UBRZ/EqMKQTHi5ccpgLIasmOc35e9fPnl2hpmTQ==
+    size: 433065711
+path: https://github.com/tanmaysaxena/prjx-releases/releases/download/story-maker-v0.19.0/Story-Maker-0.19.0-win.exe
+sha512: DGWGmFFyl3D+7CnfDyNnG99G92Be4KE0WjbSFPRzym4Dtc7UBRZ/EqMKQTHi5ccpgLIasmOc35e9fPnl2hpmTQ==
+releaseDate: '2027-01-01T10:11:15.843Z'
