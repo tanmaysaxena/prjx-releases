@@ -35,8 +35,11 @@ if (window.gsap && window.ScrollTrigger && window.SplitText) {
       gsap.from(words, { yPercent: 110, stagger: 0.06, duration: 0.7, ease: 'power4.out', scrollTrigger: { trigger: h, start: 'top 88%' } });
     }
     // Cards rise one after another.
+    // The depth of a 3D entrance is set beforehand, never tweened: animated from zero it grows as the card arrives and
+    // snaps away on the last frame.
     for (const list of document.querySelectorAll('.cards')) {
-      gsap.from(list.children, { y: 70, opacity: 0, rotateX: -18, transformPerspective: 900, stagger: 0.09, duration: 0.7, ease: 'power3.out', scrollTrigger: { trigger: list, start: 'top 85%' } });
+      gsap.set(list.children, { transformPerspective: 900 });
+      gsap.from(list.children, { y: 70, opacity: 0, rotateX: -18, stagger: 0.09, duration: 0.7, ease: 'power3.out', scrollTrigger: { trigger: list, start: 'top 85%' } });
     }
     // A long line lights up as it is read, which asks for the next one.
     for (const p of document.querySelectorAll('.lit')) {
@@ -50,8 +53,10 @@ if (window.gsap && window.ScrollTrigger && window.SplitText) {
     }
     for (const row of document.querySelectorAll('.feature')) {
       const [words, picture] = [row.querySelector(':scope > div'), row.querySelector('.window')];
-      gsap.from(words.children, { y: 36, opacity: 0, stagger: 0.1, duration: 0.6, scrollTrigger: { trigger: row, start: 'top 75%' } });
-      gsap.from(picture, { z: -220, rotateY: 18, opacity: 0, transformPerspective: 1100, scrollTrigger: { trigger: row, start: 'top 90%', end: 'top 40%', scrub: 0.5 } });
+      // Words and picture both follow the scroll, from the moment they come into view.
+      gsap.from(words.children, { y: 36, opacity: 0, stagger: 0.1, ease: 'none', scrollTrigger: { trigger: words, start: 'top 98%', end: 'top 60%', scrub: 0.5 } });
+      gsap.set(picture, { transformPerspective: 1100 });
+      gsap.from(picture, { z: -220, rotateY: 18, opacity: 0, ease: 'none', scrollTrigger: { trigger: picture, start: 'top bottom', end: 'top 35%', scrub: 0.5 } });
     }
   });
   // Pictures and fonts that arrive late move everything below them.

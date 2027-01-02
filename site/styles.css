@@ -50,9 +50,10 @@ html { scroll-padding-top: var(--strip); }
   header nav { display: flex; gap: 20px; color: var(--color-content-secondary); }
   .brand { font-family: 'Jura', var(--font-body); font-weight: 700; font-size: 1.25rem; }
   section { margin: 0 0 112px; }
-  /* Three quiet dots between one section and the next. They separate and nothing more. */
+  /* Three quiet dots between one section and the next. They separate and nothing more. `order: 9` keeps them last: in a
+     grid that reorders its children they would otherwise sit between the words and the picture. */
   main > section:not(:last-child), main > .stage:not(:last-child) { margin-bottom: 56px; }
-  main > section:not(:last-child)::after, main > .stage:not(:last-child)::after { content: ''; display: block; grid-column: 1 / -1; width: 4px; height: 4px; margin: 56px auto 0; border-radius: var(--radius-pill); background: var(--color-content-disabled); box-shadow: -16px 0 0 var(--color-content-disabled), 16px 0 0 var(--color-content-disabled); }
+  main > section:not(:last-child)::after, main > .stage:not(:last-child)::after { content: ''; display: block; order: 9; grid-column: 1 / -1; width: 4px; height: 4px; margin: 56px auto 0; border-radius: var(--radius-pill); background: var(--color-content-disabled); box-shadow: -16px 0 0 var(--color-content-disabled), 16px 0 0 var(--color-content-disabled); }
   .strip { position: fixed; z-index: 20; top: 0; left: 0; display: flex; align-items: center; justify-content: center; width: 100%; height: var(--strip); margin: 0; padding: 0 12px; text-align: center; font-size: var(--text-body-sm); font-weight: 600; color: var(--color-action-primary); background: color-mix(in srgb, var(--color-action-primary) 12%, var(--color-surface-base)); }
   .progress { position: fixed; z-index: 20; top: var(--strip); left: 0; width: 100%; height: 3px; transform: scaleX(0); transform-origin: left; background: var(--color-action-primary); }
 
