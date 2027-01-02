@@ -3,6 +3,13 @@
 Every page comes from `site/products.mjs`. `npm run check` builds into `dist/` and checks links and buttons;
 `npm run check -- --online` also checks that every download answers. A push to `main` publishes the site.
 
+## Web apps and scripture data
+
+Entries of `kind: 'web'` and `kind: 'data'` in `site/products.mjs` have a `link` and no version, downloads or changelog,
+and their pages have no feedback form (the feedback sheet does not know them). `card` is the one-liner on the card.
+Omni's says how many books a visitor can open: the entries of its `JSONs/*_ui_structure.json` not marked
+`available: false` (82 on 2027-01-02). Count again when books are added. Screenshots are of signed-out screens only.
+
 ## Changelogs
 
 Each card and product page has a **Changelog** button. It opens Camo's bottom sheet (scrim, floating Close pill, glass
