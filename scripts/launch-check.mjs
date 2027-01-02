@@ -1,4 +1,5 @@
-// Product Hunt's limits for a launch kit (help.producthunt.com, "Build your product page", November 2026).
+// Product Hunt's limits for a launch kit (help.producthunt.com, "Build your product page", November 2026), and the
+// owner's own: 6 or 7 gallery images.
 //   node scripts/launch-check.mjs launch/haul
 import { readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
@@ -24,7 +25,7 @@ export function check(dir, listing = JSON.parse(readFileSync(path.join(dir, 'lis
   if (!['free', 'paid', 'free_options'].includes(listing.pricing)) problems.push('pricing must be free, paid or free_options');
 
   const { logo, gallery = [] } = listing.images ?? {};
-  if (!gallery.length) problems.push('the gallery needs at least 1 image');
+  if (gallery.length < 6 || gallery.length > 7) problems.push(`the gallery has ${gallery.length} images, it should have 6 or 7`);
   for (const [file, want] of [[logo, '240x240'], ...gallery.map((f) => [f, '1270x760'])]) {
     try {
       const full = path.join(dir, file);
