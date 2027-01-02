@@ -1,0 +1,13 @@
+{
+  "name": "Haul",
+  "link": "https://tanmaysaxena.github.io/prjx-releases/haul/",
+  "tagline": "Downloads that finish, where you want them",
+  "description": "Downloads, torrents and watching in one app. Click a file in your browser and it lands in Haul. Resume after a quit or a crash on servers that allow it, and split one file into up to 32 parts where each connection is limited. Press play while it is still downloading. Folder rules file things for you, and Flash memory can clear what you have watched. Free for personal use on Windows, with macOS and Linux in beta.",
+  "tags": ["Windows", "Productivity", "Video"],
+  "pricing": "free",
+  "firstComment": "Hi Product Hunt, I make Haul.\n\nIt is a desktop app for the downloads that usually go wrong: large files, shaky connections and folders that fill up. A small browser extension hands downloads over, and cancels the browser's copy only after Haul has saved its own.\n\nWhat to try first:\n1. Connect your browser from the Browsers screen.\n2. Start something large, quit halfway, open Haul again.\n3. Press play on a video before it has finished.\n\nHaul is free for personal use. Windows is the version I would point you to; macOS and Linux are in beta. The installers are not signed yet, so your system asks before running them.\n\nWhat do you download that your browser handles badly?",
+  "images": {
+    "logo": "images/logo.png",
+    "gallery": ["images/1-downloads.png", "images/2-watch.png", "images/3-browsers.png"]
+  }
+}

@@ -38,6 +38,12 @@ The developer tools have the same line. Camo's tags hold one commit without hist
 
 A platform with no entry in `downloads` shows a switched-off "Coming soon" button.
 
+## Product Hunt
+
+Launch kits are in `launch/<product>/`; the site build leaves them out. `node scripts/launch-check.mjs launch/<product>` checks
+Product Hunt's limits, and `npm test` runs it for every kit. Haul's pictures: `node scripts/launch-images.mjs <path to Haul>`.
+After a release people would notice, write the forum post with the `product-hunt` skill (`update <product> <version>`).
+
 ## Dates, downloads and iterations
 
 `site/stats.mjs` makes the small line on each card and product page. While the site is built it asks GitHub when the version on the page was
