@@ -1,0 +1,25 @@
+{
+  "overview": {
+    "name": "Haul",
+    "link": "https://tanmaysaxena.github.io/prjx-releases/haul/",
+    "tagline": "Downloads that finish, where you want them",
+    "description": "Downloads, torrents and watching in one app. Click a file in your browser and it lands in Haul. Resume after a quit or a crash on servers that allow it, and split one file into up to 32 parts where each connection is limited. Press play while it is still downloading. Folder rules file things for you, and Flash memory can clear what you have watched. Free for personal use on Windows, with macOS and Linux in beta.",
+    "tags": [
+      "Windows",
+      "Productivity",
+      "Video"
+    ],
+    "pricing": "free"
+  },
+  "firstComment": "Hi Product Hunt, I make Haul.\n\nIt is a desktop app for the downloads that usually go wrong: large files, shaky connections and folders that fill up. A small browser extension hands downloads over, and cancels the browser's copy only after Haul has saved its own.\n\nWhat to try first:\n1. Connect your browser from the Browsers screen.\n2. Start something large, quit halfway, open Haul again.\n3. Press play on a video before it has finished.\n\nHaul is free for personal use. Windows is the version I would point you to; macOS and Linux are in beta. The installers are not signed yet, so your system asks before running them.\n\nWhat do you download that your browser handles badly?",
+  "icon": "70983b8a28f914a77655dc9520d59c3891d87302e03bfeb6b7aec516518d68dd",
+  "gallery": [
+    "fa4b5e6fe3aab2260cb5421f8bd65466f92f08de426b11b5f67ba297d24b3106",
+    "84cfa603889873282dc46f83f9a3a14f02502cfbfb635b0414e1f2b9a33ad604",
+    "05c667889e1b314233890182ed109f87f90f223f77b636a593381424fef91af2",
+    "4f58af3f8bc10034d8a87b4332019be2e37071a6e06003951688438e7d0b833c",
+    "e6149f8324206b512ca6e41a651ab6afd1080924539c2da4dc4dfec6e3a09b1a",
+    "8c67d15186340953d63ff3698a00e3090aa32dc848894cb7cff3bd1eea6473d7",
+    "27431eeda528629546a8e5f06a4aeef3552b6a2a5ba90b8047d50e0f5cd58d2c"
+  ]
+}

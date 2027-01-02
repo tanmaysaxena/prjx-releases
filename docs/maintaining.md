@@ -40,9 +40,9 @@ A platform with no entry in `downloads` shows a switched-off "Coming soon" butto
 
 ## Product Hunt
 
-Launch kits are in `launch/<product>/`; the site build leaves them out. `node scripts/launch-check.mjs launch/<product>` checks
-Product Hunt's limits, and `npm test` runs it for every kit. Haul's pictures: `node scripts/launch-images.mjs <path to Haul>`.
-After a release people would notice, write the forum post with the `product-hunt` skill (`update <product> <version>`).
+Launch kits are in `launch/<product>/`; the site build leaves them out. The engine and the steps are the owner's `ph-launch`
+and `ph-launch-edit` skills (plugin `ph-launch` in `prjx-ai-stack`). After a product's icon, screens or overview change,
+run `ph-launch-edit`.
 
 ## Dates, downloads and iterations
 
