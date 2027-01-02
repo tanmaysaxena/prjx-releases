@@ -32,8 +32,8 @@ export const PRODUCTS = [
     pitch: 'Downloads, torrents and watching in one place, with storage that clears itself.',
     hero: { src: 'haul-list.png', alt: 'Haul’s download list with sample files, showing progress and the actions on each row', size: [1280, 720], note: 'Haul’s own screens, with sample files.' },
     show: [
-      { eyebrow: 'Your browser', title: 'Click in the browser, land in Haul', text: 'Haul finds the browsers on your computer and connects them one by one.', points: ['The browser’s copy is cancelled only after Haul has saved its own', 'If Haul is closed, the browser downloads as usual'], img: 'haul-browsers-close.png', alt: 'Haul’s Browsers screen, sample data', size: [1109, 640] },
-      { eyebrow: 'Watch', title: 'Find something free, press play', text: 'Browse openly shared film, music and software, and play while it downloads.', points: ['Play inside Haul or in your own player', 'Flash memory can clear what you have watched'], img: 'haul-watch-close.png', alt: 'Haul’s Watch screen, sample data', size: [1109, 720] },
+      { eyebrow: 'Your browser', title: 'Click in the browser, land in Haul', text: 'Haul finds the browsers on your computer and connects them one by one.', points: ['The browser’s copy is cancelled only after Haul has saved its own', 'If Haul is closed, the browser downloads as usual'], img: 'haul-browsers-close.png', alt: 'Haul’s Browsers screen, sample data', size: [1072, 640] },
+      { eyebrow: 'Watch', title: 'Find something free, press play', text: 'Browse openly shared film, music and software, and play while it downloads.', points: ['Play inside Haul or in your own player', 'Flash memory can clear what you have watched'], img: 'haul-watch-close.png', alt: 'Haul’s Watch screen, sample data', size: [1072, 720] },
     ],
     highlights: {
       title: 'From click to couch, in one app',
