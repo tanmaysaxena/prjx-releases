@@ -1,11 +1,13 @@
 // Draws Haul's Product Hunt logo and gallery into launch/haul/images/, from the current app with made-up data.
 //   node scripts/launch-images.mjs <path to Haul>
+// The slides wear the website's own stylesheet: its gradient, faces and window frame.
 // Uses the screen-capture base that Haul keeps in .app-state/_base (build, sample data), headless Chrome and Python.
 import { spawn, spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { build } from '../site/build.mjs';
 
 const app = path.resolve(process.argv[2] ?? path.join(import.meta.dirname, '..', '..', 'idm-personal'));
 const base = path.join(app, '.app-state', '_base');
@@ -28,9 +30,9 @@ const nav = async (label) => {
 };
 
 const slides = [
-  { name: '1-downloads', head: 'Downloads that <em>finish</em>, where you want them', at: async () => nav('All downloads') },
-  { name: '2-watch', head: 'Press play while it is <em>still downloading</em>', at: async () => { await nav('Watch'); await nav('My titles'); } },
-  { name: '3-browsers', head: 'Click in your browser, <em>land in Haul</em>', at: async () => nav('Browsers') },
+  { name: '1-downloads', eyebrow: 'Downloads', head: 'Downloads that finish, where you want them', at: async () => nav('All downloads') },
+  { name: '2-watch', eyebrow: 'Watch', head: 'Press play while it is still downloading', at: async () => { await nav('Watch'); await nav('My titles'); } },
+  { name: '3-browsers', eyebrow: 'Your browser', head: 'Click in your browser, land in Haul', at: async () => nav('Browsers') },
 ];
 
 try {
@@ -55,10 +57,17 @@ try {
     await b.go(pathToFileURL(page).href, 800);
     await b.shot(path.join(out, file));
   };
-  for (const { name, head, screen } of slides) {
-    await draw(`${name}.png`, 1270, 760, `<style>body{background:#000;color:#fefefe;font:700 38px/48px system-ui,sans-serif;text-align:center}
-      h1{margin:0;padding:34px 0 30px;font:inherit}em{color:#39ff14;font-style:normal}img{width:1150px;margin:0 auto;border:1px solid #2a2a2a;border-radius:14px 14px 0 0}</style>
-      <h1>${head}</h1><img src="${pathToFileURL(screen).href}">`);
+  await build(); // dist/styles.css and its fonts
+  const css = pathToFileURL(path.resolve(import.meta.dirname, '..', 'dist', 'styles.css')).href;
+  for (const { name, eyebrow, head, screen } of slides) {
+    // Room above the words; the window runs off the bottom edge.
+    await draw(`${name}.png`, 1270, 760, `<link rel="stylesheet" href="${css}"><style>
+      html body{padding:0;width:1270px;height:760px;overflow:hidden;background:linear-gradient(#0d3d06,var(--color-surface-base))}
+      .words{padding-top:80px;text-align:center}.words .eyebrow{margin-bottom:12px;font-size:16px;letter-spacing:.18em;text-transform:uppercase}
+      .words h2{margin:0;font-size:48px;line-height:58px;color:var(--color-content-primary)}
+      .stage{margin:44px auto 0;width:1060px}.stage .window{box-shadow:0 24px 64px rgb(0 0 0 / .6)}.stage .window img{width:100%}</style>
+      <div class="words"><span class="eyebrow ds-cap-label">${eyebrow}</span><h2 class="ds-h1-section">${head}</h2></div>
+      <div class="stage"><figure class="window"><figcaption><i></i><i></i><i></i><span>Haul</span></figcaption><img src="${pathToFileURL(screen).href}"></figure></div>`);
   }
   await b.send('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } }); // see-through corners
   await draw('logo.png',240, 240, `<img width="240" height="240" src="${pathToFileURL(path.join(app, 'brand', 'app-icon.svg')).href}">`);
